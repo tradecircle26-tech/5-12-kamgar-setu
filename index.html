@@ -433,10 +433,20 @@
             </div>
 
             <div class="grid grid-cols-2 border-b text-sm font-bold">
+                      ` : ''}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     // ==========================================
     // 6. HTML RENDERERS: WALLET & ACTIVE JOB PANEL
     // ==========================================
     function renderWalletHTML(user) {
+
       const txList = [...user.transactions].reverse().map(tx => `
         <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border text-xs">
           <div>
