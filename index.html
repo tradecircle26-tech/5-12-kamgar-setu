@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Malik-Kamgar | Verified Work Provider & Worker Platform</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://tailwindcss.com"></script>
-  <!-- React & Babel CDNs (Runs directly on GitHub Pages without Node/Build) -->
   <script crossorigin src="https://unpkg.com"></script>
   <script crossorigin src="https://unpkg.com"></script>
   <script src="https://unpkg.com"></script>
@@ -57,7 +55,6 @@
         transactions: [{ id: "tx_2", type: "credit", amount: 300, desc: "UPI Wallet Top-up", date: "05/12/2026" }]
       }
     ];
-
     // ==========================================
     // 2. LANDING & 3-STEP KYC SIGNUP COMPONENT
     // ==========================================
@@ -171,6 +168,63 @@
                 </button>
 
                 <button onClick={() => { setSelectedRole('kamgar'); setAuthMode('login'); setStep(1); }}
+                  className="bg-white text-slate-900 rounded-2xl p-8 shadow-2xl hover:scale-[1.02] transition-all border-4 border-transparent hover:border-amber-500 flex flex-col items-center text-center">
+                  <div className="w-20 h-20 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-4xl mb-4">👷</div>
+                  <h3 className="text-2xl font-extrabold">Kamgar (कामगार)</h3>
+                  <p className="text-sm font-semibold text-amber-600 mb-2">Worker / Staff</p>
+                  <p className="text-xs text-slate-500">Apne hunar ke hisab se kaam chunein aur seedha Malik se judkar kamai karein.</p>
+                </button>
+              </div>
+            </main>
+
+            <footer className="max-w-4xl mx-auto w-full flex justify-between items-center text-xs text-slate-400 border-t border-white/10 pt-4">
+              <p>© 2026 Malik-Kamgar India</p>
+              <button onClick={onOpenAdmin} className="text-amber-400 font-bold underline">🔒 Super Admin Login (/admin)</button>
+            </footer>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden border">
+            <div className={`p-5 text-white flex justify-between items-center ${selectedRole === 'malik' ? 'bg-blue-700' : 'bg-amber-600'}`}>
+              <button onClick={() => setSelectedRole(null)} className="text-xs bg-black/20 px-3 py-1.5 rounded-lg font-bold">← Back</button>
+              <div className="text-right">
+                <h2 className="font-bold text-lg uppercase">{selectedRole} Portal</h2>
+                <p className="text-xs opacity-90">{authMode === 'login' ? 'Account Login' : '3-Step KYC Signup'}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 border-b text-sm font-bold">
+              <button onClick={() => setAuthMode('login')} className={`py-3 ${authMode === 'login' ? 'border-b-2 border-blue-600 text-blue-600 bg-blue-50/40' : 'text-slate-500'}`}>Login</button>
+              <button onClick={() => { setAuthMode('signup'); setStep(1); }} className={`py-3 ${authMode === 'signup' ? 'border-b-2 border-blue-600 text-blue-600 bg-blue-50/40' : 'text-slate-500'}`}>New Signup + KYC</button>
+            </div>
+
+            <div className="p-6">
+              {authMode === 'login' ? (
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-600 mb-1">Registered Mobile Number</label>
+                    <input type="tel" maxLength={10} value={loginPhone} onChange={(e) => setLoginPhone(e.target.value)}
+                      placeholder="10-digit mobile number" className="w-full border rounded-xl px-4 py-3 text-sm" required />
+                  </div>
+                  {loginError && <p className="text-xs text-red-600 bg-red-50 p-2 rounded-lg">{loginError}</p>}
+                  <button type="submit" className="w-full bg-slate-900 text-white font-bold py-3 rounded-xl">Login Karein</button>
+                  <div className="pt-3 border-t text-xs text-slate-500">
+                    <p className="font-bold">Instant Demo Numbers:</p>
+                    <p>• Malik: <code className="bg-slate-100 px-1 font-bold">9876543210</code> | Kamgar: <code className="bg-slate-100 px-1 font-bold">9123456789</code></p>
+                  </div>
+                </form>
+              ) : (
+                <div>
+                  <div className="flex justify-between text-xs font-bold mb-5">
+                    <span className={`px-2 py-1 rounded-full ${step >= 1 ? 'bg-blue-600 text-white' : 'bg-slate-200'}`}>1. OTP</span>
+                    <span className={`px-2 py-1 rounded-full ${step >= 2 ? 'bg-blue-600 text-white' : 'bg-slate-200'}`}>2. Aadhaar</span>
+                    <span className={`px-2 py-1 rounded-full ${step >= 3 ? 'bg-blue-600 text-white' : 'bg-slate-200'}`}>3. Live Selfie</span>
+                  </div>
+
+                  {step === 1 && (
     // ==========================================
     // 3. WALLET & UPI TOP-UP COMPONENT (₹100 - ₹10,000)
     // ==========================================
@@ -323,7 +377,6 @@
             )}
           </div>
 
-          {/* 4 INTERACTIVE BUTTONS: CALL, WHATSAPP, GPS LOCATION, VOICE CHAT */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 my-4">
             <button disabled={isCompleted} onClick={() => window.open(`tel:+91${otherPhone}`)}
               className={`py-2.5 px-3 rounded-xl text-xs font-bold ${isCompleted ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-green-600 text-white hover:bg-green-700'}`}>
@@ -350,6 +403,181 @@
                 <p className="text-blue-700">GPS: 18.6492° N, 73.7707° E</p>
               </div>
               <a href={`https://google.com{encodeURIComponent(otherLoc)}`} target="_blank"
+                className="bg-blue-600 text-white px-3 py-1.5 rounded-lg font-bold">Open Map</a>
+            </div>
+          )}
+
+    // ==========================================
+    // 5. MALIK DASHBOARD COMPONENT
+    // ==========================================
+    function MalikDashboard({ user, categories, specialWorks, jobs, onAddFunds, onCreateJobRequests, onConfirmWorkDone, onSendVoiceNote, onLogout }) {
+      const [activeTab, setActiveTab] = useState('work_list');
+      const [catalogTab, setCatalogTab] = useState('regular');
+      const [cart, setCart] = useState({});
+
+      if (user.kycStatus !== 'approved') {
+        return (
+          <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="bg-white p-6 rounded-2xl max-w-md w-full text-center space-y-3 border shadow">
+              <div className="text-4xl">⏳</div>
+              <h2 className="text-xl font-extrabold">KYC Status: {user.kycStatus.toUpperCase()}</h2>
+              <p className="text-xs text-slate-600">{user.kycStatus === 'pending' ? 'Admin approval ka intezar karein.' : `Reject Reason: ${user.rejectReason}`}</p>
+              <button onClick={onLogout} className="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold">Back</button>
+            </div>
+          </div>
+        );
+      }
+
+      const updateCount = (key, title, type, fee, delta) => {
+        setCart((prev) => {
+          const next = Math.max(0, (prev[key]?.count || 0) + delta);
+          if (next === 0) { const copy = { ...prev }; delete copy[key]; return copy; }
+          return { ...prev, [key]: { title, type, fee, count: next } };
+        });
+      };
+
+      const cartItems = Object.values(cart);
+      const totalWorkers = cartItems.reduce((s, i) => s + i.count, 0);
+      const totalFee = cartItems.reduce((s, i) => s + i.count * i.fee, 0);
+
+      const handlePostRequest = () => {
+        if (cartItems.length === 0) return alert('Kam se kam 1 kaam chunein.');
+        if (user.walletBalance < totalFee) {
+          alert(`Insufficient Wallet Balance! Aapke wallet mein ₹${user.walletBalance} hain, jabki ₹${totalFee} balance chahiye. Pehle UPI recharge karein.`);
+          return setActiveTab('wallet');
+        }
+        onCreateJobRequests(user, cartItems);
+        setCart({});
+        alert(`Request bhej di gayi hai! Fees (₹${totalFee}) tabhi kategi jab Kamgar request accept karega.`);
+        setActiveTab('history');
+      };
+
+      const myJobs = jobs.filter((j) => j.malikId === user.id);
+
+      return (
+        <div className="min-h-screen bg-slate-100 pb-24">
+          <header className="bg-blue-800 text-white px-4 py-3.5 sticky top-0 z-20 shadow">
+            <div className="max-w-5xl mx-auto flex justify-between items-center">
+              <div className="flex items-center gap-2.5">
+                <img src={user.selfie} className="w-10 h-10 rounded-full object-cover border-2 border-amber-400" />
+                <div>
+                  <h1 className="font-extrabold text-sm">{user.name} ✓</h1>
+                  <p className="text-[11px] text-blue-200">Malik • Wallet: <b>₹{user.walletBalance}</b></p>
+                </div>
+              </div>
+              <button onClick={onLogout} className="bg-white/10 px-3 py-1.5 rounded-lg text-xs font-bold">Logout</button>
+            </div>
+          </header>
+
+          <nav className="bg-white border-b sticky top-[62px] z-10">
+            <div className="max-w-5xl mx-auto grid grid-cols-4 text-xs font-bold">
+              {[
+                { id: 'work_list', label: '📋 Kaam ki List' },
+                { id: 'wallet', label: `💰 Wallet (₹${user.walletBalance})` },
+                { id: 'history', label: '📜 Work History' },
+                { id: 'profile', label: '👤 Profile' }
+              ].map((t) => (
+                <button key={t.id} onClick={() => setActiveTab(t.id)}
+                  className={`py-3 border-b-2 ${activeTab === t.id ? 'border-blue-700 text-blue-700 bg-blue-50/40' : 'border-transparent text-slate-500'}`}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </nav>
+
+          <main className="max-w-5xl mx-auto p-4">
+            {activeTab === 'work_list' && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-2xl border text-xs font-extrabold">
+                  <button onClick={() => setCatalogTab('regular')} className={`py-2.5 rounded-xl ${catalogTab === 'regular' ? 'bg-blue-700 text-white' : 'text-slate-600'}`}>
+                    1. Regular Work List (₹10 / Kamgar)
+                  </button>
+                  <button onClick={() => setCatalogTab('special')} className={`py-2.5 rounded-xl ${catalogTab === 'special' ? 'bg-amber-600 text-white' : 'text-slate-600'}`}>
+                    2. Special Work Request (₹100 / Kamgar)
+                  </button>
+                </div>
+
+                {catalogTab === 'regular' ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {categories.map((cat) => (
+                      <div key={cat.id} className="bg-white p-4 rounded-2xl border shadow-sm">
+                        <h3 className="font-extrabold text-sm text-blue-900 border-b pb-2 mb-3">{cat.name}</h3>
+                        <div className="space-y-2">
+                          {cat.subcategories.map((sub) => {
+                            const key = `reg_${sub}`;
+                            const count = cart[key]?.count || 0;
+                            return (
+                              <div key={sub} className="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl text-xs">
+                                <div>
+                                  <p className="font-bold">{sub}</p>
+                                  <p className="text-[11px] text-slate-500">₹10 / Kamgar</p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <button onClick={() => updateCount(key, sub, 'regular', 10, -1)} className="w-7 h-7 rounded-lg bg-white border font-bold">-</button>
+                                  <span className="w-5 text-center font-black">{count}</span>
+                                  <button onClick={() => updateCount(key, sub, 'regular', 10, 1)} className="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold">+</button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {specialWorks.map((sp) => (
+                      <div key={sp.id} className="bg-white p-5 rounded-2xl border border-amber-200 space-y-3">
+                        <div className="flex justify-between items-center border-b pb-2">
+                          <h3 className="font-extrabold text-base">{sp.name}</h3>
+                          <span className="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-full">₹{sp.fee} / Worker</span>
+                        </div>
+                        {sp.genders.map((g) => {
+                          const title = `${sp.name} (${g})`;
+                          const key = `sp_${title}`;
+                          const count = cart[key]?.count || 0;
+                          return (
+                            <div key={g} className="flex justify-between items-center bg-amber-50/60 p-3 rounded-xl text-xs">
+                              <span className="font-bold">{title}</span>
+                              <div className="flex items-center gap-2">
+                                <button onClick={() => updateCount(key, title, 'special', sp.fee, -1)} className="w-7 h-7 rounded-lg bg-white border font-bold">-</button>
+                                <span className="w-5 text-center font-black">{count}</span>
+                                <button onClick={() => updateCount(key, title, 'special', sp.fee, 1)} className="w-7 h-7 rounded-lg bg-amber-600 text-white font-bold">+</button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {cartItems.length > 0 && (
+                  <div className="fixed bottom-0 left-0 right-0 bg-slate-900 text-white p-4 z-30 border-t border-slate-700">
+                    <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-xs">
+                      <div>
+                        <p className="font-bold text-amber-400">Selected: {cartItems.length} Jobs | Total Kamgars: {totalWorkers}</p>
+                        <p>Required Balance: <b className="text-sm">₹{totalFee}</b> (Accept hone par hi katega)</p>
+                      </div>
+                      <button onClick={handlePostRequest} className="w-full sm:w-auto bg-green-500 text-slate-950 font-black px-6 py-3 rounded-xl">
+                        Send Worker Request Now →
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'wallet' && <WalletSection user={user} onAddFunds={onAddFunds} />}
+
+            {activeTab === 'history' && (
+              <div className="space-y-4">
+                <h2 className="font-extrabold text-lg">Work Requests & Active Kamgars</h2>
+                {myJobs.length === 0 ? (
+                  <p className="bg-white p-6 rounded-2xl border text-center text-xs text-slate-500">Koi request nahi mili.</p>
+                ) : (
+                  [...myJobs].reverse().map((job) => (
+                    <div key={job.id} className="bg-white p-5 rounded-2xl border space-y-3">
     // ==========================================
     // 6. KAMGAR DASHBOARD COMPONENT
     // ==========================================
@@ -527,6 +755,163 @@
                                 <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${job.categoryType === 'special' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'}`}>
                                   {job.categoryType === 'special' ? 'Special Work' : 'Regular Work'}
                                 </span>
+    // ==========================================
+    // 7. SUPER ADMIN PANEL (/admin)
+    // ==========================================
+    function AdminPanel({ users, setUsers, jobs, setJobs, categories, setCategories, specialWorks, setSpecialWorks, onExitAdmin }) {
+      const [auth, setAuth] = useState(false);
+      const [pass, setPass] = useState('');
+      const [tab, setTab] = useState('analytics');
+      const [newCat, setNewCat] = useState('');
+      const [selCatId, setSelCatId] = useState(categories[0]?.id || '');
+      const [newSub, setNewSub] = useState('');
+      const [newSp, setNewSp] = useState('');
+
+      if (!auth) {
+        return (
+          <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl p-6 max-w-sm w-full space-y-4">
+              <h2 className="font-extrabold text-xl">🔒 Super Admin Login</h2>
+              <input type="password" placeholder="Password (admin123)" value={pass} onChange={(e) => setPass(e.target.value)}
+                className="w-full border rounded-xl px-4 py-3 text-sm" />
+              <div className="flex gap-2">
+                <button onClick={onExitAdmin} className="w-1/3 border py-2.5 rounded-xl text-xs font-bold">Back</button>
+                <button onClick={() => pass === 'admin123' ? setAuth(true) : alert('Galat Password! (admin123)')}
+                  className="w-2/3 bg-blue-600 text-white py-2.5 rounded-xl text-xs font-bold">Login</button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      const totalMaliks = users.filter((u) => u.role === 'malik').length;
+      const totalKamgars = users.filter((u) => u.role === 'kamgar').length;
+      let activeJobs = 0, completedJobs = 0;
+      jobs.forEach((j) => j.acceptedWorkers.forEach((w) => w.status === 'active' ? activeJobs++ : completedJobs++));
+
+      const feeLogs = users.flatMap((u) => u.transactions.filter((t) => t.type === 'debit').map((t) => ({ ...t, uName: u.name, uRole: u.role })));
+      const totalRevenue = feeLogs.reduce((s, t) => s + t.amount, 0);
+
+      const handleKyc = (id, status) => {
+        const reason = status === 'rejected' ? (prompt('Reject reason:') || 'Invalid KYC') : '';
+        setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, kycStatus: status, rejectReason: reason } : u)));
+      };
+
+      const forceComplete = (jobId, kamgarId) => {
+        setJobs((prev) => prev.map((j) => j.id !== jobId ? j : {
+          ...j, acceptedWorkers: j.acceptedWorkers.map((w) => w.kamgarId === kamgarId ? { ...w, status: 'completed', malikDoneClicked: true, kamgarDoneClicked: true } : w)
+        }));
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-100">
+          <header className="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+            <h1 className="font-extrabold text-lg">🛡️ Super Admin Panel</h1>
+            <button onClick={onExitAdmin} className="bg-red-600 px-3 py-1.5 rounded-lg text-xs font-bold">Exit Admin</button>
+          </header>
+
+          <div className="bg-white border-b px-4 py-2 flex gap-2 overflow-x-auto text-xs font-bold">
+            {[
+              { id: 'analytics', label: '1. Analytics' },
+              { id: 'kyc', label: `2. KYC Queue (${users.filter((u) => u.kycStatus === 'pending').length})` },
+              { id: 'wallets', label: '3. Wallets & Revenue' },
+              { id: 'jobs', label: '4. Live Jobs' },
+              { id: 'categories', label: '5. Categories' }
+            ].map((t) => (
+              <button key={t.id} onClick={() => setTab(t.id)} className={`px-4 py-2 rounded-xl ${tab === t.id ? 'bg-slate-900 text-white' : 'bg-slate-100'}`}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <main className="max-w-6xl mx-auto p-6">
+            {tab === 'analytics' && (
+              <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                <div className="bg-white p-5 rounded-2xl border"><p className="text-xs text-slate-500">Total Maliks</p><p className="text-3xl font-black text-blue-600">{totalMaliks}</p></div>
+                <div className="bg-white p-5 rounded-2xl border"><p className="text-xs text-slate-500">Total Kamgars</p><p className="text-3xl font-black text-amber-600">{totalKamgars}</p></div>
+                <div className="bg-white p-5 rounded-2xl border"><p className="text-xs text-slate-500">Active Jobs</p><p className="text-3xl font-black text-purple-600">{activeJobs}</p></div>
+                <div className="bg-white p-5 rounded-2xl border"><p className="text-xs text-slate-500">Completed Jobs</p><p className="text-3xl font-black text-green-600">{completedJobs}</p></div>
+                <div className="bg-emerald-600 text-white p-5 rounded-2xl"><p className="text-xs">Platform Revenue</p><p className="text-3xl font-black">₹{totalRevenue}</p></div>
+              </div>
+            )}
+
+            {tab === 'kyc' && (
+              <div className="space-y-4">
+                {users.map((u) => (
+                  <div key={u.id} className="bg-white p-5 rounded-2xl border flex flex-col md:flex-row justify-between gap-4 text-xs">
+                    <div className="space-y-2">
+                      <p className="font-extrabold text-sm">[{u.role.toUpperCase()}] {u.name} — {u.phone} ({u.kycStatus.toUpperCase()})</p>
+                      <div className="flex gap-3">
+                        <img src={u.aadhaarFront} className="w-28 h-16 object-cover rounded border" />
+                        {u.aadhaarBack && <img src={u.aadhaarBack} className="w-28 h-16 object-cover rounded border" />}
+                        <img src={u.selfie} className="w-16 h-16 object-cover rounded-full border-2 border-blue-500" />
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap md:flex-col gap-2 justify-center">
+                      <button onClick={() => handleKyc(u.id, 'approved')} className="bg-green-600 text-white px-4 py-2 rounded-xl font-bold">Approve</button>
+                      <button onClick={() => handleKyc(u.id, 'rejected')} className="bg-amber-600 text-white px-4 py-2 rounded-xl font-bold">Reject</button>
+                      <button onClick={() => setUsers((prev) => prev.map((item) => item.id === u.id ? { ...item, isBanned: !item.isBanned } : item))}
+                        className="bg-red-100 text-red-700 px-4 py-2 rounded-xl font-bold">{u.isBanned ? 'Unban' : 'Ban User'}</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {tab === 'wallets' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+                <div className="bg-white p-5 rounded-2xl border space-y-2">
+                  <h3 className="font-bold text-base">User Wallets</h3>
+                  {users.map((u) => (
+                    <div key={u.id} className="flex justify-between p-3 bg-slate-50 rounded-xl border">
+                      <span><b>{u.name}</b> ({u.role})</span>
+                      <span className="font-black text-green-700">₹{u.walletBalance}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="bg-white p-5 rounded-2xl border space-y-2">
+                  <h3 className="font-bold text-base">Commission Ledger</h3>
+                  {feeLogs.map((f, idx) => (
+                    <div key={idx} className="flex justify-between p-3 bg-emerald-50 rounded-xl border">
+                      <span>{f.desc} ({f.uName})</span>
+                      <span className="font-black text-emerald-700">+₹{f.amount}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tab === 'jobs' && (
+              <div className="space-y-3 text-xs">
+                {jobs.map((j) => (
+                  <div key={j.id} className="bg-white p-4 rounded-2xl border space-y-2">
+                    <p className="font-bold text-sm">{j.jobTitle} — Malik: {j.malikName}</p>
+                    {j.acceptedWorkers.map((w) => (
+                      <div key={w.kamgarId} className="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+                        <span>Kamgar: <b>{w.kamgarName}</b> | Status: <b>{w.status}</b></span>
+                        {w.status === 'active' && (
+                          <button onClick={() => forceComplete(j.id, w.kamgarId)} className="bg-red-600 text-white px-3 py-1.5 rounded-lg font-bold">Force Complete</button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {tab === 'categories' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+                <div className="bg-white p-5 rounded-2xl border space-y-3">
+                  <h3 className="font-bold text-base">Regular Categories</h3>
+                  <div className="flex gap-2">
+                    <input type="text" placeholder="New Category" value={newCat} onChange={(e) => setNewCat(e.target.value)} className="flex-1 border rounded-xl px-3 py-2" />
+                    <button onClick={() => { if (newCat) { setCategories([...categories, { id: `c_${Date.now()}`, name: newCat, subcategories: [] }]); setNewCat(''); } }}
+                      className="bg-blue-600 text-white px-3 py-2 rounded-xl font-bold">Add</button>
+                  </div>
+                  <div className="flex gap-2">
+                    <select value={selCatId} onChange={(e) => setSelCatId(e.target.value)} className="border rounded-xl px-2 py-2 w-1/2">
+                      {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(<App />);
   </script>
