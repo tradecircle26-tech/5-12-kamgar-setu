@@ -1,771 +1,2093 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Malik-Kamgar | Verified Work Provider & Worker Platform</title>
+  <title>Malik-Kamgar | मालिक-कामगार प्लेटफॉर्म</title>
   <script src="https://tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cloudflare.com" />
+  <style>
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: #f3f4f6; }
+    .card-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    .sos-pulse { animation: pulse-red 1.8s infinite; }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-900 font-sans">
-  <div id="app"></div>
+<body class="min-h-screen flex flex-col justify-between max-w-md mx-auto bg-white shadow-xl">
 
-  <script>
-    // ==========================================
-    // 1. INITIAL CATALOG & DATABASE
-    // ==========================================
-    const DEFAULT_CATEGORIES = [
-      { id: "cat_1", name: "Construction & Mazdoori (निर्माण कार्य)", subcategories: ["Rajmistri (Mason)", "Helper / Beldar (मजदूर)", "Painter (पेंटर)", "Tile & Marble Fitter", "Centering Worker", "Welder / Fabrication"] },
-      { id: "cat_2", name: "Domestic & Cleaning (घरेलू व सफाई)", subcategories: ["House Maid / Safai", "Cook / Rasoiya", "Utensil Cleaner", "Sofa & Carpet Cleaning", "Water Tank Cleaner", "Bathroom Cleaner"] },
-      { id: "cat_3", name: "Repair & Maintenance (मरम्मत कार्य)", subcategories: ["Electrician (बिजली मिस्त्री)", "Plumber (नल फिटिंग)", "AC & Fridge Technician", "Carpenter (बढ़ई)", "RO Water Repair", "Inverter Mechanic"] },
-      { id: "cat_4", name: "Delivery & Loading (डिलीवरी व लोडिंग)", subcategories: ["Tempo / Truck Loader", "Local Delivery Boy", "Warehouse Helper", "House Shifting Mover", "Shop Stock Boy", "Godown Helper"] },
-      { id: "cat_5", name: "Event & Catering (शादी व इवेंट)", subcategories: ["Catering Waiter", "Halwai Assistant", "Tent & Pandal Worker", "Decoration Worker", "DJ Setup Helper", "Event Security"] },
-      { id: "cat_6", name: "Agriculture & Gardening (खेती व बागवानी)", subcategories: ["Mali / Gardener", "Farm Harvesting Labor", "Tractor Driver", "Nursery Plant Worker", "Dairy Farm Helper", "Pesticide Spray Worker"] }
-    ];
+  <!-- TOP HEADER -->
+  <header class="bg-indigo-700 text-white p-3.5 sticky top-0 z-30 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+      <div class="bg-white text-indigo-700 w-9 h-9 rounded-lg flex items-center justify-center font-bold text-lg">
+        <i class="fa-solid fa-handshake"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-base leading-tight">Malik-Kamgar</h1>
+        <p class="text-[10px] text-indigo-200">मालिक - कामगार सेवा मंच</p>
+      </div>
+    </div>
 
-    const DEFAULT_SPECIALS = [
-      { id: "sp_1", name: "Gym Trainer", genders: ["Boy", "Girl"], fee: 100 },
-      { id: "sp_2", name: "Jewelry Shop Worker", genders: ["Boy", "Girl"], fee: 100 },
-      { id: "sp_3", name: "Cake Shop Worker", genders: ["Boy", "Girl"], fee: 100 },
-      { id: "sp_4", name: "Cloth Center Worker", genders: ["Boy", "Girl"], fee: 100 }
-    ];
+    <div id="headerUserBadge" class="hidden flex items-center gap-2">
+      <button id="headerSosBtn" onclick="triggerEmergencySOS()" class="hidden bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-lg flex items-center gap-1 sos-pulse border border-red-300">
+        <i class="fa-solid fa-triangle-exclamation"></i> SOS 112
+      </button>
+      <span id="headerRoleTag" class="text-[11px] bg-indigo-900 px-2.5 py-1 rounded-full font-semibold"></span>
+    </div>
+  </header>
 
-    const DEFAULT_USERS = [
-      {
-        id: "user_malik_1", role: "malik", name: "Rajesh Sharma", phone: "9876543210", location: "Nigdi, Pune",
-        kycStatus: "approved", rejectReason: "", isBanned: false,
-        aadhaarFront: "https://placehold.co",
-        aadhaarBack: "https://placehold.co",
-        selfie: "https://placehold.co",
-        walletBalance: 500,
-        transactions: [{ id: "tx_1", type: "credit", amount: 500, desc: "UPI Wallet Top-up", date: "05/12/2026" }]
-      },
-      {
-        id: "user_kamgar_1", role: "kamgar", name: "Suresh Kumar", phone: "9123456789", location: "Pimpri, Pune",
-        kycStatus: "approved", rejectReason: "", isBanned: false,
-        aadhaarFront: "https://placehold.co",
-        aadhaarBack: "https://placehold.co",
-        selfie: "https://placehold.co",
-        walletBalance: 300,
-        skills: ["Electrician (बिजली मिस्त्री)", "Plumber (नल फिटिंग)", "Gym Trainer (Boy)"],
-        transactions: [{ id: "tx_2", type: "credit", amount: 300, desc: "UPI Wallet Top-up", date: "05/12/2026" }]
-      }
-    ];
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 p-4 overflow-y-auto pb-24">
 
-    // ==========================================
-    // 2. APPLICATION STATE & STORAGE
-    // ==========================================
-    let state = {
-      users: JSON.parse(localStorage.getItem('mk_v3_users')) || DEFAULT_USERS,
-      jobs: JSON.parse(localStorage.getItem('mk_v3_jobs')) || [],
-      categories: JSON.parse(localStorage.getItem('mk_v3_cats')) || DEFAULT_CATEGORIES,
-      specialWorks: JSON.parse(localStorage.getItem('mk_v3_sps')) || DEFAULT_SPECIALS,
-      currentUserId: null,
-      isAdmin: false,
-      adminAuthed: false,
-      adminTab: 'analytics',
-      selectedRole: null,
-      authMode: 'login',
-      signupStep: 1,
-      signupData: { name: '', location: '', phone: '', otpSent: false, aadhaarFront: '', aadhaarBack: '', selfie: '', autoApprove: true },
-      activeTab: 'work_list',
-      catalogTab: 'regular',
-      cart: {},
-      editingSkills: false,
-      tempSkills: [],
-      upiPendingAmount: 0,
-      upiPendingId: '',
-      openGpsKeys: {},
-      openVoiceKeys: {}
-    };
+    <!-- 1. LANDING PAGE & ROLE SELECTION -->
+    <section id="view-landing" class="space-y-6 py-4">
+      <div class="text-center space-y-2">
+        <span class="inline-block bg-indigo-50 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full border border-indigo-200">
+          🇮🇳 भारत का भरोसेमंद हाइपरलोकल जॉब ऐप
+        </span>
+        <h2 class="text-2xl font-extrabold text-gray-900">आप कौन हैं? चुनें</h2>
+        <p class="text-sm text-gray-500">Select your role to continue / आगे बढ़ने के लिए अपनी भूमिका चुनें</p>
+      </div>
 
-    function saveState() {
-      localStorage.setItem('mk_v3_users', JSON.stringify(state.users));
-      localStorage.setItem('mk_v3_jobs', JSON.stringify(state.jobs));
-      localStorage.setItem('mk_v3_cats', JSON.stringify(state.categories));
-      localStorage.setItem('mk_v3_sps', JSON.stringify(state.specialWorks));
-    }
-
-    function nowTime() {
-      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function getCurrentUser() {
-      return state.users.find(u => u.id === state.currentUserId) || null;
-    }
-
-    // ==========================================
-    // 3. CORE BUSINESS LOGIC ACTIONS
-    // ==========================================
-    function selectRole(role) {
-      state.selectedRole = role;
-      state.authMode = 'login';
-      state.signupStep = 1;
-      render();
-    }
-
-    function switchAuthMode(mode) {
-      state.authMode = mode;
-      state.signupStep = 1;
-      render();
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const phone = document.getElementById('loginPhone').value.trim();
-      const user = state.users.find(u => u.phone === phone && u.role === state.selectedRole);
-      if (!user) return alert(`Is mobile number se koi ${state.selectedRole} account nahi mila. Kripya New Signup karein.`);
-      if (user.isBanned) return alert('Aapka account Admin dwara suspend/ban kar diya gaya hai.');
-      state.currentUserId = user.id;
-      state.activeTab = 'work_list';
-      if (user.role === 'kamgar') {
-        state.editingSkills = user.skills.length === 0;
-        state.tempSkills = [...user.skills];
-      }
-      render();
-    }
-
-    function sendSignupOtp() {
-      const name = document.getElementById('regName').value.trim();
-      const loc = document.getElementById('regLoc').value.trim();
-      const phone = document.getElementById('regPhone').value.trim();
-      if (!name || !loc) return alert('Pehle Poora Naam aur Area/City dalein.');
-      if (phone.length !== 10 || !/^\d+$/.test(phone)) return alert('Sahi 10-digit mobile number dalein.');
-      if (state.users.some(u => u.phone === phone && u.role === state.selectedRole)) return alert('Yeh number pehle se registered hai.');
-      state.signupData.name = name;
-      state.signupData.location = loc;
-      state.signupData.phone = phone;
-      state.signupData.otpSent = true;
-      alert('Aapka 6-Digit SMS OTP hai: 123456');
-      render();
-    }
-
-    function verifyStep1() {
-      const otp = document.getElementById('regOtp')?.value.trim();
-      if (otp !== '123456') return alert('Galat OTP! Demo OTP 123456 dalein.');
-      state.signupStep = 2;
-      render();
-    }
-
-    function handleImageFile(input, field) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        state.signupData[field] = ev.target.result;
-        render();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function verifyStep2() {
-      if (!state.signupData.aadhaarFront || !state.signupData.aadhaarBack) {
-        return alert('Aadhaar Card Front aur Back dono photo upload karein.');
-      }
-      state.signupStep = 3;
-      render();
-    }
-
-    function completeSignup() {
-      if (!state.signupData.selfie) return alert('Live Selfie capture karna zaroori hai.');
-      const autoApp = document.getElementById('autoApproveChk')?.checked ?? true;
-      const newUser = {
-        id: 'user_' + Date.now(),
-        role: state.selectedRole,
-        name: state.signupData.name,
-        phone: state.signupData.phone,
-        location: state.signupData.location,
-        kycStatus: autoApp ? 'approved' : 'pending',
-        rejectReason: '',
-        isBanned: false,
-        aadhaarFront: state.signupData.aadhaarFront,
-        aadhaarBack: state.signupData.aadhaarBack,
-        selfie: state.signupData.selfie,
-        walletBalance: 0,
-        skills: [],
-        transactions: []
-      };
-      state.users.push(newUser);
-      saveState();
-      state.currentUserId = newUser.id;
-      state.activeTab = 'work_list';
-      if (newUser.role === 'kamgar') {
-        state.editingSkills = true;
-        state.tempSkills = [];
-      }
-      state.signupData = { name: '', location: '', phone: '', otpSent: false, aadhaarFront: '', aadhaarBack: '', selfie: '', autoApprove: true };
-      render();
-    }
-
-    function initiateUpiTopup(e) {
-      e.preventDefault();
-      const amt = Number(document.getElementById('upiAmountInput').value);
-      const upi = document.getElementById('upiIdInput').value.trim();
-      if (!amt || amt < 100 || amt > 10000) {
-        return alert('Kripya kam se kam ₹100 aur zyada se zyada ₹10,000 tak ka amount dalein.');
-      }
-      state.upiPendingAmount = amt;
-      state.upiPendingId = upi || 'UPI QR Payment';
-      render();
-    }
-
-    function confirmUpiTopup() {
-      const user = getCurrentUser();
-      if (!user) return;
-      user.walletBalance += state.upiPendingAmount;
-      user.transactions.push({
-        id: 'tx_' + Date.now(),
-        type: 'credit',
-        amount: state.upiPendingAmount,
-        desc: `Added via ${state.upiPendingId}`,
-        date: nowTime()
-      });
-      const added = state.upiPendingAmount;
-      state.upiPendingAmount = 0;
-      saveState();
-      alert(`₹${added} aapke Wallet mein add ho gaye hain!`);
-      render();
-    }
-    // ==========================================
-    // 4. JOB REQUEST, ACCEPTANCE & WORK DONE LOGIC
-    // ==========================================
-    function updateCart(key, title, type, fee, delta) {
-      const current = state.cart[key]?.count || 0;
-      const next = Math.max(0, current + delta);
-      if (next === 0) {
-        delete state.cart[key];
-      } else {
-        state.cart[key] = { title, type, fee, count: next };
-      }
-      render();
-    }
-
-    function broadcastMalikRequests() {
-      const malik = getCurrentUser();
-      const items = Object.values(state.cart);
-      if (items.length === 0) return alert('Kam se kam 1 kaam aur Kamgar ki sankhya chunein.');
-
-      const totalFee = items.reduce((sum, i) => sum + i.count * i.fee, 0);
-      const existingCommitment = state.jobs
-        .filter(j => j.malikId === malik.id)
-        .reduce((sum, j) => sum + Math.max(0, j.totalWorkersNeeded - j.acceptedWorkers.length) * j.feePerWorker, 0);
-
-      if (malik.walletBalance < existingCommitment + totalFee) {
-        alert(`Insufficient Wallet Balance! Aapke wallet mein ₹${malik.walletBalance} hain, jabki kul ₹${existingCommitment + totalFee} balance hona zaroori hai. Pehle UPI se recharge karein.`);
-        state.activeTab = 'wallet';
-        return render();
-      }
-
-      items.forEach((it, idx) => {
-        state.jobs.push({
-          id: 'job_' + Date.now() + '_' + idx,
-          malikId: malik.id,
-          malikName: malik.name,
-          malikPhone: malik.phone,
-          malikLocation: malik.location,
-          jobTitle: it.title,
-          categoryType: it.type,
-          feePerWorker: it.fee,
-          totalWorkersNeeded: it.count,
-          acceptedWorkers: [],
-          createdAt: nowTime()
-        });
-      });
-
-      state.cart = {};
-      saveState();
-      alert(`Request post ho gayi hai! Note: Fees (₹${totalFee}) abhi nahi kategi—jab Kamgar accept karega tabhi dono ke wallet se kategi.`);
-      state.activeTab = 'history';
-      render();
-    }
-
-    function toggleKamgarSkill(skill) {
-      if (state.tempSkills.includes(skill)) {
-        state.tempSkills = state.tempSkills.filter(s => s !== skill);
-      } else {
-        state.tempSkills.push(skill);
-      }
-      render();
-    }
-
-    function saveKamgarSkills() {
-      if (state.tempSkills.length === 0) return alert('Kam se kam 1 skill chunein.');
-      const user = getCurrentUser();
-      user.skills = [...state.tempSkills];
-      state.editingSkills = false;
-      saveState();
-      alert('Aapki Skill List save ho gayi hai!');
-      render();
-    }
-
-    function acceptJobRequest(jobId) {
-      const kamgar = getCurrentUser();
-      const job = state.jobs.find(j => j.id === jobId);
-      if (!kamgar || !job) return;
-
-      // Single Active Job Lock Check
-      const hasActive = state.jobs.some(j => j.acceptedWorkers.some(w => w.kamgarId === kamgar.id && w.status === 'active'));
-      if (hasActive) return alert('Aapka 1 kaam pehle se chalu hai. Pehle use Work Done karein.');
-
-      const fee = job.feePerWorker;
-      if (kamgar.walletBalance < fee) {
-        alert(`Insufficient Wallet Balance! Is request ko accept karne ke liye ₹${fee} chahiye. Pehle UPI recharge karein.`);
-        state.activeTab = 'wallet';
-        return render();
-      }
-
-      const malik = state.users.find(u => u.id === job.malikId);
-      if (!malik || malik.walletBalance < fee) {
-        return alert('Malik ke wallet mein is samay sufficient balance nahi hai.');
-      }
-
-      // Simultaneous Fee Deduction from BOTH Kamgar & Malik Wallets
-      kamgar.walletBalance -= fee;
-      kamgar.transactions.push({ id: 'txk_' + Date.now(), type: 'debit', amount: fee, desc: `Job Accepted Fee: ${job.jobTitle}`, date: nowTime() });
-
-      malik.walletBalance -= fee;
-      malik.transactions.push({ id: 'txm_' + Date.now(), type: 'debit', amount: fee, desc: `Kamgar (${kamgar.name}) Accepted: ${job.jobTitle}`, date: nowTime() });
-
-      job.acceptedWorkers.push({
-        kamgarId: kamgar.id,
-        kamgarName: kamgar.name,
-        kamgarPhone: kamgar.phone,
-        kamgarLocation: kamgar.location,
-        status: 'active',
-        malikDoneClicked: false,
-        kamgarDoneClicked: false,
-        voiceNotes: []
-      });
-
-      saveState();
-      alert(`Request Accepted! Aapke aur Malik ke wallet se ₹${fee} fee kat chuki hai aur Contact + 4 Action Buttons khul gaye hain.`);
-      render();
-    }
-
-    function confirmMutualWorkDone(jobId, kamgarId, role) {
-      const job = state.jobs.find(j => j.id === jobId);
-      const worker = job?.acceptedWorkers.find(w => w.kamgarId === kamgarId);
-      if (!worker) return;
-
-      if (role === 'malik') worker.malikDoneClicked = true;
-      if (role === 'kamgar') worker.kamgarDoneClicked = true;
-
-      if (worker.malikDoneClicked && worker.kamgarDoneClicked) {
-        worker.status = 'completed';
-        alert('Dono partiyon ne Work Done confirm kar diya hai! Contact number aur chaaro buttons ab privacy ke liye disable ho gaye hain.');
-      } else {
-        alert('Aapka Work Done record ho gaya hai. Doosri party ke click karte hi kaam complete ho jayega.');
-      }
-      saveState();
-      render();
-    }
-
-    function sendVoiceNote(e, jobId, kamgarId, senderRole) {
-      e.preventDefault();
-      const input = document.getElementById(`voiceInput_${jobId}_${kamgarId}`);
-      const text = input?.value.trim();
-      if (!text) return;
-      const job = state.jobs.find(j => j.id === jobId);
-      const worker = job?.acceptedWorkers.find(w => w.kamgarId === kamgarId);
-      if (worker) {
-        worker.voiceNotes.push({ sender: senderRole, text, time: nowTime() });
-        saveState();
-        render();
-      }
-    }
-
-    // ==========================================
-    // 5. HTML RENDERERS: LANDING & 3-STEP KYC
-    // ==========================================
-    function renderLandingAndAuth() {
-      if (!state.selectedRole) {
-        return `
-          <div class="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white flex flex-col justify-between p-6">
-            <header class="max-w-4xl mx-auto w-full flex justify-between items-center">
-              <div class="flex items-center gap-2">
-                <div class="bg-amber-500 text-slate-900 font-black px-3 py-1 rounded-lg text-xl">MK</div>
-                <div>
-                  <h1 class="text-xl font-bold">Malik-Kamgar</h1>
-                  <p class="text-xs text-blue-300">Work Provider & Worker Platform</p>
-                </div>
-              </div>
-              <span class="text-xs bg-white/10 px-3 py-1 rounded-full border border-white/20">100% Aadhaar KYC Verified</span>
-            </header>
-
-            <main class="max-w-3xl mx-auto w-full my-auto py-10 text-center">
-              <h2 class="text-3xl md:text-5xl font-extrabold mb-3">Aap Kaun Hain? <span class="text-amber-400">Chuniye Apna Role</span></h2>
-              <p class="text-slate-300 mb-10 text-sm">Kaam dene ke liye <b>Malik</b> chunein ya rozgar paane ke liye <b>Kamgar</b> chunein.</p>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <button onclick="selectRole('malik')" class="bg-white text-slate-900 rounded-2xl p-8 shadow-2xl hover:scale-[1.02] transition-all border-4 border-transparent hover:border-blue-500 flex flex-col items-center text-center">
-                  <div class="w-20 h-20 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-4xl mb-4">💼</div>
-                  <h3 class="text-2xl font-extrabold">Malik (मालिक)</h3>
-                  <p class="text-sm font-semibold text-blue-600 mb-2">Work Provider</p>
-                  <p class="text-xs text-slate-500">Apne ghar, dukaan ya site ke liye verified Kamgar aur Special Staff bulayein.</p>
-                </button>
-
-                <button onclick="selectRole('kamgar')" class="bg-white text-slate-900 rounded-2xl p-8 shadow-2xl hover:scale-[1.02] transition-all border-4 border-transparent hover:border-amber-500 flex flex-col items-center text-center">
-                  <div class="w-20 h-20 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-4xl mb-4">👷</div>
-                  <h3 class="text-2xl font-extrabold">Kamgar (कामगार)</h3>
-                  <p class="text-sm font-semibold text-amber-600 mb-2">Worker / Staff</p>
-                  <p class="text-xs text-slate-500">Apne hunar ke hisab se kaam chunein aur seedha Malik se judkar kamai karein.</p>
-                </button>
-              </div>
-            </main>
-
-            <footer class="max-w-4xl mx-auto w-full flex justify-between items-center text-xs text-slate-400 border-t border-white/10 pt-4">
-              <p>© 2026 Malik-Kamgar India</p>
-              <button onclick="state.isAdmin=true; render();" class="text-amber-400 font-bold underline">🔒 Super Admin Login (/admin)</button>
-            </footer>
+      <div class="space-y-4">
+        <div onclick="startOnboarding('malik')" class="cursor-pointer border-2 border-indigo-100 hover:border-indigo-600 bg-gradient-to-r from-indigo-50 to-white p-5 rounded-2xl card-shadow transition transform active:scale-95 flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-3xl shrink-0 shadow">
+            <i class="fa-solid fa-user-tie"></i>
           </div>
-        `;
-      }
-
-      const isMalik = state.selectedRole === 'malik';
-      return `
-        <div class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-          <div class="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden border">
-            <div class="p-5 text-white flex justify-between items-center ${isMalik ? 'bg-blue-700' : 'bg-amber-600'}">
-              <button onclick="selectRole(null)" class="text-xs bg-black/20 px-3 py-1.5 rounded-lg font-bold">← Back</button>
-              <div class="text-right">
-                <h2 class="font-bold text-lg uppercase">${state.selectedRole} Portal</h2>
-                <p class="text-xs opacity-90">${state.authMode === 'login' ? 'Account Login' : '3-Step KYC Signup'}</p>
-              </div>
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-bold text-gray-900">Malik <span class="text-indigo-600 text-base">(मालिक)</span></h3>
+              <i class="fa-solid fa-chevron-right text-indigo-400"></i>
             </div>
-
-            <div class="grid grid-cols-2 border-b text-sm font-bold">
-                      ` : ''}
-                </div>
-              `}
-            </div>
+            <p class="text-xs font-semibold text-indigo-700 mt-0.5">Work Provider / काम देने वाले</p>
+            <p class="text-xs text-gray-500 mt-1">मज़दूर, कारीगर या स्टाफ बुलाने के लिए यहाँ क्लिक करें।</p>
           </div>
         </div>
-      `;
-    }
 
-    // ==========================================
-    // 6. HTML RENDERERS: WALLET & ACTIVE JOB PANEL
-    // ==========================================
-    function renderWalletHTML(user) {
-
-      const txList = [...user.transactions].reverse().map(tx => `
-        <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border text-xs">
-          <div>
-            <p class="font-bold text-slate-800">${tx.desc}</p>
-            <p class="text-slate-500">${tx.date}</p>
+        <div onclick="startOnboarding('kamgar')" class="cursor-pointer border-2 border-emerald-100 hover:border-emerald-600 bg-gradient-to-r from-emerald-50 to-white p-5 rounded-2xl card-shadow transition transform active:scale-95 flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-3xl shrink-0 shadow">
+            <i class="fa-solid fa-helmet-safety"></i>
           </div>
-          <span class="font-black text-sm ${tx.type === 'credit' ? 'text-green-600' : 'text-red-600'}">
-            ${tx.type === 'credit' ? `+₹${tx.amount}` : `-₹${tx.amount}`}
+          <div class="flex-1">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-bold text-gray-900">Kamgar <span class="text-emerald-600 text-base">(कामगार)</span></h3>
+              <i class="fa-solid fa-chevron-right text-emerald-400"></i>
+            </div>
+            <p class="text-xs font-semibold text-emerald-700 mt-0.5">Worker / काम खोजने वाले</p>
+            <p class="text-xs text-gray-500 mt-1">अपने आसपास रोज़ाना काम और अच्छी कमाई पाने के लिए जुड़ें।</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Accounts Quick Switcher -->
+      <div id="savedAccountsBox" class="hidden bg-indigo-50 border border-indigo-200 p-3.5 rounded-2xl space-y-2">
+        <p class="text-xs font-bold text-indigo-800"><i class="fa-solid fa-users mr-1"></i> रजिस्टर्ड अकाउंट (Quick Switch):</p>
+        <div id="savedAccountsList" class="space-y-1.5"></div>
+      </div>
+
+      <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 grid grid-cols-3 gap-2 text-center text-xs text-gray-600">
+        <div><i class="fa-solid fa-id-card text-indigo-600 text-lg mb-1"></i><p class="font-semibold">Aadhaar KYC</p></div>
+        <div><i class="fa-solid fa-shield-halved text-red-600 text-lg mb-1"></i><p class="font-semibold">112 SOS Safety</p></div>
+        <div><i class="fa-solid fa-wallet text-amber-600 text-lg mb-1"></i><p class="font-semibold">UPI Wallet</p></div>
+      </div>
+    </section>
+
+    <!-- 2. MANDATORY 3-STEP KYC -->
+    <section id="view-kyc" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <button onclick="goHome()" class="text-sm text-gray-500 hover:text-gray-800"><i class="fa-solid fa-arrow-left mr-1"></i> वापस जाएं</button>
+        <span id="kycRoleBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-700"></span>
+      </div>
+
+      <div class="flex items-center justify-between text-xs font-semibold">
+        <div id="step-ind-1" class="flex-1 text-center pb-2 border-b-4 border-indigo-600 text-indigo-700">1. OTP सत्यापन</div>
+        <div id="step-ind-2" class="flex-1 text-center pb-2 border-b-4 border-gray-200 text-gray-400">2. आधार कार्ड</div>
+        <div id="step-ind-3" class="flex-1 text-center pb-2 border-b-4 border-gray-200 text-gray-400">3. लाइव सेल्फी</div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="kyc-step-1" class="space-y-4 bg-white p-4 rounded-2xl border border-gray-200 card-shadow">
+        <h3 class="font-bold text-lg text-gray-800">Step 1: मोबाइल नंबर और OTP</h3>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">पूरा नाम (Full Name)</label>
+          <input id="regName" type="text" placeholder="उदा. राजेश कुमार" class="w-full p-3 border rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">शहर / क्षेत्र (Location)</label>
+          <input id="regCity" type="text" placeholder="उदा. निगडी, पिंपरी-चिंचवड" class="w-full p-3 border rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">10-अंकों का मोबाइल नंबर</label>
+          <div class="flex gap-2">
+            <span class="p-3 bg-gray-100 border rounded-xl text-sm font-bold">+91</span>
+            <input id="regPhone" type="tel" maxlength="10" placeholder="9876543210" class="flex-1 p-3 border rounded-xl text-sm" />
+          </div>
+        </div>
+        <button onclick="sendDemoOtp()" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl text-sm">OTP भेजें (Send 6-Digit OTP)</button>
+
+        <div id="otpBox" class="hidden space-y-3 pt-2 border-t">
+          <div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs p-2.5 rounded-lg">
+            Demo SMS OTP: <strong id="demoOtpDisplay" class="text-sm tracking-widest"></strong>
+          </div>
+          <input id="regOtpInput" type="number" maxlength="6" placeholder="••••••" class="w-full p-3 border rounded-xl text-center tracking-widest font-bold text-lg" />
+          <button onclick="verifyOtpStep()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl text-sm">OTP सत्यापित करें और आगे बढ़ें</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="kyc-step-2" class="hidden space-y-4 bg-white p-4 rounded-2xl border border-gray-200 card-shadow">
+        <h3 class="font-bold text-lg text-gray-800">Step 2: आधार कार्ड अपलोड (Aadhaar KYC)</h3>
+        <div class="space-y-3">
+          <div class="border-2 border-dashed border-gray-300 rounded-xl p-3 text-center">
+            <label class="block text-xs font-bold text-gray-700 mb-1">Aadhaar Front Photo (आगे का भाग)</label>
+            <input id="aadhaarFrontInput" type="file" accept="image/*" onchange="previewImage(this, 'frontPreview')" class="text-xs w-full" />
+            <img id="frontPreview" class="hidden mt-2 h-28 mx-auto rounded-lg object-cover border" />
+          </div>
+          <div class="border-2 border-dashed border-gray-300 rounded-xl p-3 text-center">
+            <label class="block text-xs font-bold text-gray-700 mb-1">Aadhaar Back Photo (पीछे का भाग)</label>
+            <input id="aadhaarBackInput" type="file" accept="image/*" onchange="previewImage(this, 'backPreview')" class="text-xs w-full" />
+            <img id="backPreview" class="hidden mt-2 h-28 mx-auto rounded-lg object-cover border" />
+          </div>
+        </div>
+        <button onclick="verifyAadhaarStep()" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl text-sm">आधार सेव करें और लाइव सेल्फी पर जाएं</button>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="kyc-step-3" class="hidden space-y-4 bg-white p-4 rounded-2xl border border-gray-200 card-shadow">
+        <h3 class="font-bold text-lg text-gray-800">Step 3: लाइव सेल्फी (Live Selfie Capture)</h3>
+// ============================================================================
+// PART 2 OF 10: Core State, 3-Step OTP/KYC Verification & UPI Wallet Logic
+// File Name: app-core.js
+// ============================================================================
+
+let selectedRole = '';
+let generatedOtp = '';
+let tempImages = { front: '', back: '', selfie: '' };
+
+function getAllUsers() {
+  return JSON.parse(localStorage.getItem('mk_all_users') || '[]');
+}
+
+function saveAllUsers(users) {
+  localStorage.setItem('mk_all_users', JSON.stringify(users));
+}
+
+function getCurrentUser() {
+  const id = localStorage.getItem('mk_active_user_id');
+  if (!id) return null;
+  return getAllUsers().find(u => u.id === id) || null;
+}
+
+function updateCurrentUser(updatedUser) {
+  const users = getAllUsers();
+  const idx = users.findIndex(u => u.id === updatedUser.id);
+  if (idx !== -1) {
+    users[idx] = updatedUser;
+    saveAllUsers(users);
+  }
+}
+
+window.onload = function() {
+  if (window.location.hash === '#admin') {
+    if (typeof renderAdminPanel === 'function') renderAdminPanel();
+    return;
+  }
+  renderSavedAccountsList();
+  const currentUser = getCurrentUser();
+  if (currentUser) {
+    renderUserState(currentUser);
+  }
+};
+
+function showView(viewId) {
+  ['view-landing', 'view-kyc', 'view-kyc-pending', 'view-main-app', 'view-admin-panel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+  const target = document.getElementById(viewId);
+  if (target) target.classList.remove('hidden');
+
+  if (viewId === 'view-main-app') {
+    document.getElementById('bottomNav').classList.remove('hidden');
+    document.getElementById('appFooter').classList.add('hidden');
+  } else {
+    document.getElementById('bottomNav').classList.add('hidden');
+    document.getElementById('appFooter').classList.remove('hidden');
+  }
+}
+
+function goHome() {
+  window.location.hash = '';
+  const currentUser = getCurrentUser();
+  if (currentUser) {
+    renderUserState(currentUser);
+  } else {
+    renderSavedAccountsList();
+    showView('view-landing');
+  }
+}
+
+function openAdminRoute(e) {
+  if (e) e.preventDefault();
+  window.location.hash = 'admin';
+  if (typeof renderAdminPanel === 'function') {
+    renderAdminPanel();
+  }
+}
+
+function renderSavedAccountsList() {
+  const users = getAllUsers();
+  const box = document.getElementById('savedAccountsBox');
+  const list = document.getElementById('savedAccountsList');
+  if (!box || !list) return;
+
+  if (users.length === 0) {
+    box.classList.add('hidden');
+    return;
+  }
+  box.classList.remove('hidden');
+  list.innerHTML = users.map(u => `
+    <button onclick="switchToUser('${u.id}')" class="w-full flex items-center justify-between bg-white p-2 rounded-xl border text-xs hover:border-indigo-500">
+      <span class="font-bold text-gray-800">${u.name} (${u.role === 'malik' ? 'Malik' : 'Kamgar'})</span>
+      <span class="text-[10px] px-2 py-0.5 rounded-full ${u.kycStatus === 'approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+        ${u.kycStatus.toUpperCase()}
+      </span>
+    </button>
+  `).join('');
+}
+
+function switchToUser(userId) {
+  localStorage.setItem('mk_active_user_id', userId);
+  const user = getCurrentUser();
+  if (user) renderUserState(user);
+}
+
+function startOnboarding(role) {
+  selectedRole = role;
+  tempImages = { front: '', back: '', selfie: '' };
+  document.getElementById('kycRoleBadge').innerText = role === 'malik' ? 'Role: Malik (मालिक)' : 'Role: Kamgar (कामगार)';
+  document.getElementById('kyc-step-1').classList.remove('hidden');
+  document.getElementById('kyc-step-2').classList.add('hidden');
+  document.getElementById('kyc-step-3').classList.add('hidden');
+  document.getElementById('otpBox').classList.add('hidden');
+  showView('view-kyc');
+}
+
+function sendDemoOtp() {
+  const name = document.getElementById('regName').value.trim();
+  const city = document.getElementById('regCity').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  if (!name) return alert('कृपया अपना पूरा नाम लिखें।');
+  if (!city) return alert('कृपया अपना शहर या क्षेत्र लिखें।');
+  if (!/^\d{10}$/.test(phone)) return alert('कृपया सही 10-अंकों का मोबाइल नंबर दर्ज करें।');
+
+  generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+  document.getElementById('demoOtpDisplay').innerText = generatedOtp;
+  document.getElementById('otpBox').classList.remove('hidden');
+}
+
+function verifyOtpStep() {
+  const entered = document.getElementById('regOtpInput').value.trim();
+  if (entered !== generatedOtp) {
+    return alert('गलत OTP! कृपया स्क्रीन पर दिखाया गया 6-अंकों का OTP डालें।');
+  }
+  document.getElementById('kyc-step-1').classList.add('hidden');
+  document.getElementById('kyc-step-2').classList.remove('hidden');
+  document.getElementById('step-ind-2').classList.replace('border-gray-200', 'border-indigo-600');
+  document.getElementById('step-ind-2').classList.replace('text-gray-400', 'text-indigo-700');
+}
+
+function previewImage(input, previewId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = document.getElementById(previewId);
+    img.src = e.target.result;
+    img.classList.remove('hidden');
+    if (previewId === 'frontPreview') tempImages.front = e.target.result;
+    if (previewId === 'backPreview') tempImages.back = e.target.result;
+    if (previewId === 'selfiePreview') tempImages.selfie = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function verifyAadhaarStep() {
+  if (!tempImages.front || !tempImages.back) {
+    return alert('कृपया आधार कार्ड के आगे (Front) और पीछे (Back) दोनों की फोटो अपलोड करें।');
+  }
+  document.getElementById('kyc-step-2').classList.add('hidden');
+  document.getElementById('kyc-step-3').classList.remove('hidden');
+  document.getElementById('step-ind-3').classList.replace('border-gray-200', 'border-indigo-600');
+  document.getElementById('step-ind-3').classList.replace('text-gray-400', 'text-indigo-700');
+}
+
+function submitKycApplication() {
+  if (!tempImages.selfie) {
+    return alert('कृपया कैमरे से अपनी लाइव सेल्फी (Live Selfie) क्लिक करें।');
+  }
+
+  const newUser = {
+    id: 'USR_' + Date.now(),
+    role: selectedRole,
+    name: document.getElementById('regName').value.trim(),
+    city: document.getElementById('regCity').value.trim(),
+    phone: '+91 ' + document.getElementById('regPhone').value.trim(),
+    aadhaarFront: tempImages.front,
+    aadhaarBack: tempImages.back,
+    selfie: tempImages.selfie,
+    kycStatus: 'pending',
+    dutyOn: false,
+    skills: [],
+    walletBalance: 0,
+    transactions: [],
+    ratingSum: 5,
+    ratingCount: 1,
+    noShowWarnings: 0,
+    activeJobId: null
+  };
+
+  const users = getAllUsers();
+  users.push(newUser);
+  saveAllUsers(users);
+  localStorage.setItem('mk_active_user_id', newUser.id);
+  renderUserState(newUser);
+}
+
+function renderUserState(user) {
+  document.getElementById('headerUserBadge').classList.remove('hidden');
+  document.getElementById('headerRoleTag').innerText = user.role === 'malik' ? 'Malik' : 'Kamgar';
+
+  if (user.kycStatus === 'banned') {
+    alert('⛔ आपका अकाउंट Admin द्वारा सस्पेंड/बैन कर दिया गया है।');
+    logoutUser();
+    return;
+  }
+
+  if (user.kycStatus !== 'approved') {
+    document.getElementById('headerSosBtn').classList.add('hidden');
+    document.getElementById('pendingSelfieImg').src = user.selfie;
+    document.getElementById('pendingUserName').innerText = user.name;
+    document.getElementById('pendingUserPhone').innerText = user.phone;
+    showView('view-kyc-pending');
+    return;
+  }
+
+  document.getElementById('headerSosBtn').classList.remove('hidden');
+  updateWalletUI(user);
+  showView('view-main-app');
+
+  if (typeof initNavAndSafety === 'function') initNavAndSafety(user);
+  if (typeof initCatalogAndPricing === 'function') initCatalogAndPricing(user);
+  if (typeof initKamgarFeed === 'function') initKamgarFeed(user);
+  if (typeof initActiveJobAndHistory === 'function') initActiveJobAndHistory(user);
+}
+
+function demoApproveKyc() {
+  const user = getCurrentUser();
+  if (!user) return;
+  user.kycStatus = 'approved';
+  updateCurrentUser(user);
+  renderUserState(user);
+}
+
+function openUpiModal() {
+  document.getElementById('upiErrorMsg').classList.add('hidden');
+  document.getElementById('upiAmountInput').value = '';
+  document.getElementById('upiModal').classList.remove('hidden');
+}
+
+function closeUpiModal() {
+  document.getElementById('upiModal').classList.add('hidden');
+}
+
+function setUpiAmount(amt) {
+  document.getElementById('upiAmountInput').value = amt;
+}
+
+function processUpiPayment() {
+  const amt = Number(document.getElementById('upiAmountInput').value);
+  const errEl = document.getElementById('upiErrorMsg');
+
+  if (!amt || amt < 100 || amt > 10000) {
+    errEl.innerText = '⚠️ त्रुटि: आप न्यूनतम ₹100 और अधिकतम ₹10,000 ही जोड़ सकते हैं।';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  const user = getCurrentUser();
+  user.walletBalance += amt;
+  user.transactions.unshift({
+    id: 'TXN' + Math.floor(100000 + Math.random() * 900000),
+    type: 'credit',
+    title: 'UPI Wallet Top-Up',
+    amount: amt,
+    date: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+  });
+
+  updateCurrentUser(user);
+  updateWalletUI(user);
+  closeUpiModal();
+  alert(`✅ ₹${amt} आपके वॉलेट में सफलतापूर्वक जुड़ गए हैं!`);
+}
+
+function updateWalletUI(user) {
+  const balEl = document.getElementById('walletBalanceDisplay');
+  if (balEl) balEl.innerText = user.walletBalance;
+  const listEl = document.getElementById('transactionList');
+  if (!listEl) return;
+
+  if (!user.transactions || user.transactions.length === 0) {
+    listEl.innerHTML = '<p class="text-xs text-gray-400 text-center py-4">अभी तक कोई लेन-देन नहीं हुआ है। UPI से पैसे जोड़ें।</p>';
+    return;
+  }
+  listEl.innerHTML = user.transactions.map(t => `
+// ============================================================================
+// PART 3 OF 10: 4-Tab Navigation, Kamgar Duty ON/OFF Toggle & Emergency SOS
+// File Name: app-nav-safety.js
+// ============================================================================
+
+function initNavAndSafety(user) {
+  renderTopDutyBanner(user);
+  renderProfileTab(user);
+  switchTab('kaam');
+}
+
+// 1. 4-TAB NAVIGATION SWITCHER
+function switchTab(tabName) {
+  ['kaam', 'wallet', 'history', 'profile'].forEach(t => {
+    const tabEl = document.getElementById('tab-' + t);
+    const navBtn = document.getElementById('nav-' + t);
+    if (tabEl) tabEl.classList.add('hidden');
+    if (navBtn) {
+      navBtn.classList.remove('text-indigo-600', 'font-bold');
+      navBtn.classList.add('text-gray-400', 'font-semibold');
+    }
+  });
+
+  const activeTabEl = document.getElementById('tab-' + tabName);
+  const activeNavBtn = document.getElementById('nav-' + tabName);
+  if (activeTabEl) activeTabEl.classList.remove('hidden');
+  if (activeNavBtn) {
+    activeNavBtn.classList.remove('text-gray-400', 'font-semibold');
+    activeNavBtn.classList.add('text-indigo-600', 'font-bold');
+  }
+
+  const user = getCurrentUser();
+  if (!user) return;
+  if (tabName === 'wallet') updateWalletUI(user);
+  if (tabName === 'profile') renderProfileTab(user);
+  if (tabName === 'history' && typeof renderWorkHistoryTab === 'function') {
+    renderWorkHistoryTab(user);
+  }
+  if (tabName === 'kaam') {
+    if (user.role === 'malik' && typeof initCatalogAndPricing === 'function') {
+      initCatalogAndPricing(user);
+    }
+    if (user.role === 'kamgar' && typeof initKamgarFeed === 'function') {
+      initKamgarFeed(user);
+    }
+  }
+}
+
+// 2. TOP DUTY TOGGLE CARD (KAMGAR ONLY)
+function renderTopDutyBanner(user) {
+  const slot = document.getElementById('kamgarTopDutySlot');
+  if (!slot) return;
+
+  if (user.role !== 'kamgar') {
+    slot.innerHTML = '';
+    return;
+  }
+
+  const isOn = Boolean(user.dutyOn);
+  const btnBg = isOn ? '#16A34A' : '#DC2626';
+  const btnText = isOn ? 'Duty ON' : 'Duty OFF';
+  const subText = isOn
+    ? 'ड्यूटी चालू है — आपको नए काम की रिक्वेस्ट मिलेंगी'
+    : 'ड्यूटी बंद है — रिक्वेस्ट पाने के लिए इसे ON (हरा) करें';
+  const subColor = isOn ? 'text-emerald-700 font-bold' : 'text-red-600 font-bold';
+
+  slot.innerHTML = `
+    <div class="bg-white border-2 ${isOn ? 'border-emerald-200' : 'border-red-200'} rounded-2xl p-3.5 card-shadow flex items-center justify-between">
+      <div class="pr-2">
+        <p class="text-[10px] font-extrabold text-gray-400 uppercase tracking-wider">Kamgar Duty Control</p>
+        <p class="text-xs ${subColor} mt-0.5">${subText}</p>
+      </div>
+      <button onclick="toggleKamgarDuty()" style="background-color: ${btnBg};" class="px-4 py-2.5 rounded-xl font-extrabold text-xs text-white shadow-md transition transform active:scale-95 flex items-center gap-1.5 shrink-0">
+        <i class="fa-solid fa-power-off"></i>
+        <span>${btnText}</span>
+      </button>
+    </div>
+  `;
+}
+
+// 3. TOGGLE KAMGAR DUTY STATUS (GREEN #16A34A / RED #DC2626)
+function toggleKamgarDuty() {
+  const user = getCurrentUser();
+  if (!user || user.role !== 'kamgar') return;
+
+  user.dutyOn = !user.dutyOn;
+  updateCurrentUser(user);
+
+  renderTopDutyBanner(user);
+  renderProfileTab(user);
+
+  if (typeof initKamgarFeed === 'function') {
+    initKamgarFeed(user);
+  }
+}
+
+// 4. PROFILE TAB (DETAILS + DUTY TOGGLE + EMERGENCY SOS)
+function renderProfileTab(user) {
+  const container = document.getElementById('tab-profile');
+  if (!container) return;
+
+  const avgRating = user.ratingCount > 0 ? (user.ratingSum / user.ratingCount).toFixed(1) : '5.0';
+  const isOn = Boolean(user.dutyOn);
+  const dutyBtnBg = isOn ? '#16A34A' : '#DC2626';
+  const dutyBtnLabel = isOn ? 'Duty ON (ड्यूटी चालू है)' : 'Duty OFF (ड्यूटी बंद है)';
+
+  const kamgarDutyBlock = user.role === 'kamgar' ? `
+    <div class="bg-white border-2 ${isOn ? 'border-emerald-200' : 'border-red-200'} rounded-2xl p-4 space-y-2.5 card-shadow">
+      <div class="flex items-center justify-between">
+        <h4 class="font-extrabold text-sm text-gray-800">ड्यूटी स्टेटस (Duty ON / OFF)</h4>
+        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isOn ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+          ${isOn ? 'ONLINE (GREEN)' : 'OFFLINE (RED)'}
+        </span>
+      </div>
+      <p class="text-xs text-gray-500">
+        कामगार को काम की रिक्वेस्ट केवल तभी मिलेंगी जब यह बटन <strong>Duty ON (हरा)</strong> होगा।
+      </p>
+      <button onclick="toggleKamgarDuty()" style="background-color: ${dutyBtnBg};" class="w-full py-3.5 rounded-xl font-extrabold text-sm text-white shadow-md transition transform active:scale-95 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-power-off text-base"></i>
+        <span>${dutyBtnLabel}</span>
+      </button>
+    </div>
+  ` : '';
+
+  container.innerHTML = `
+    <div class="bg-white border border-gray-200 rounded-2xl p-4 card-shadow flex items-center gap-4">
+      <img src="${user.selfie}" alt="Selfie" class="w-16 h-16 rounded-full object-cover border-4 border-emerald-500 shadow shrink-0" />
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <h3 class="font-extrabold text-base text-gray-900 truncate">${user.name}</h3>
+          <span class="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
+            <i class="fa-solid fa-circle-check"></i> KYC Verified
           </span>
         </div>
-      `).join('');
+        <p class="text-xs text-gray-600 mt-0.5 font-medium">${user.phone}</p>
+        <div class="flex items-center gap-2 mt-1.5 text-xs flex-wrap">
+          <span class="font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
+            ${user.role === 'malik' ? 'Malik (Work Provider)' : 'Kamgar (Worker)'}
+          </span>
+          <span class="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
+            <i class="fa-solid fa-star"></i> ${avgRating}
+          </span>
+        </div>
+      </div>
+    </div>
 
-      return `
-        <div class="space-y-5">
-          <div class="bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 text-white p-6 rounded-2xl shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <p class="text-xs text-blue-300 uppercase font-bold">Available Wallet Balance</p>
-              <h2 class="text-4xl font-black mt-1">₹${user.walletBalance}</h2>
-              <p class="text-xs text-slate-300 mt-1">
-                ${user.role === 'malik'
-                  ? 'Regular Request: ₹10/worker | Special Request: ₹100/worker (Accept hone par katega)'
-                  : 'Regular Job Accept: ₹10 | Special Job Accept: ₹100'}
-              </p>
-            </div>
-            <div class="bg-white/10 p-3 rounded-xl border border-white/20 text-xs">
-              <p class="font-bold text-amber-400">UPI Deposit Limits</p>
-              <p>Min: ₹100 | Max: ₹10,000</p>
-            </div>
-          </div>
+    <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3.5 text-xs space-y-2">
+      <div class="flex justify-between">
+        <span class="text-gray-500">स्थान (Location):</span>
+        <span class="font-bold text-gray-800">${user.city || 'India'}</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-500">आधार और लाइव सेल्फी:</span>
+        <span class="font-bold text-emerald-700"><i class="fa-solid fa-shield-check mr-1"></i>Verified</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-500">वॉलेट बैलेंस:</span>
+        <span class="font-extrabold text-indigo-700">₹${user.walletBalance}</span>
+      </div>
+    </div>
 
-          <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-3">
-            <h3 class="font-extrabold text-base text-slate-800">💳 Add Funds via UPI</h3>
-            <div class="flex flex-wrap gap-2">
-              ${[100, 200, 500, 1000, 5000, 10000].map(p => `
-                <button type="button" onclick="document.getElementById('upiAmountInput').value='${p}'" class="px-3 py-1.5 rounded-lg border text-xs font-bold hover:bg-blue-50">+₹${p}</button>
-              `).join('')}
-            </div>
-            <form onsubmit="initiateUpiTopup(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input id="upiAmountInput" type="number" min="100" max="10000" placeholder="Amount (₹100 - ₹10,000)" class="border rounded-xl px-4 py-2.5 text-sm font-bold" required />
-              <input id="upiIdInput" type="text" placeholder="Your UPI ID (e.g. name@okaxis)" class="border rounded-xl px-4 py-2.5 text-sm" />
-              <button type="submit" class="bg-blue-600 text-white font-bold py-2.5 px-4 rounded-xl text-sm">Pay via UPI →</button>
-            </form>
-          </div>
+    ${kamgarDutyBlock}
 
-          ${state.upiPendingAmount > 0 ? `
-            <div class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-              <div class="bg-white rounded-2xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
-                <h4 class="font-extrabold text-lg">UPI Payment Gateway</h4>
-                <div class="bg-slate-100 p-5 rounded-xl border-2 border-dashed border-slate-300">
-                  <div class="text-6xl mb-2">📱</div>
-                  <p class="font-black text-2xl text-blue-700">₹${state.upiPendingAmount}</p>
-                  <p class="text-xs text-slate-500 mt-1">UPI ID: malikkamgar@upi</p>
+    <div class="bg-red-50 border-2 border-red-300 rounded-2xl p-4 space-y-2.5">
+      <div class="flex items-center gap-2 text-red-700">
+        <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        <h4 class="font-extrabold text-sm">आपातकालीन सुरक्षा (Emergency SOS)</h4>
+      </div>
+      <p class="text-xs text-red-600 leading-relaxed">
+        किसी भी आपातकालीन स्थिति में इस बटन को दबाएं—तुरंत पुलिस (112) को कॉल लगेगी और Super Admin को आपका लाइव अलर्ट पहुँच जाएगा।
+      </p>
+      <button onclick="triggerEmergencySOS()" class="w-full bg-red-600 hover:bg-red-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg sos-pulse flex items-center justify-center gap-2">
+        <i class="fa-solid fa-phone-volume text-base"></i>
+        Emergency SOS – पुलिस को कॉल करें (112)
+      </button>
+    </div>
+
+    <button onclick="logoutUser()" class="w-full border border-gray-300 text-gray-700 hover:bg-gray-100 font-bold py-3 rounded-xl text-xs">
+      <i class="fa-solid fa-right-from-bracket mr-1"></i> लॉगआउट करें (Logout / Switch Account)
+    </button>
+  `;
+}
+
+// 5. EMERGENCY SOS TRIGGER (DIRECT 112 CALL + ADMIN ALERT LOG)
+function triggerEmergencySOS() {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const logEntry = {
+    id: 'SOS_' + Date.now(),
+    userId: user.id,
+    userName: user.name,
+    userPhone: user.phone,
+    role: user.role,
+    city: user.city || 'Unknown Location',
+    activeJobId: user.activeJobId || 'No Active Job',
+    coords: 'GPS Captured',
+    time: new Date().toLocaleString('en-IN'),
+    status: 'OPEN'
+  };
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        logEntry.coords = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+        saveSosLog(logEntry);
+      },
+      () => saveSosLog(logEntry),
+      { timeout: 2000 }
+    );
+  } else {
+    saveSosLog(logEntry);
+  }
+
+  alert('🚨 EMERGENCY SOS ALERT!\nपुलिस इमरजेंसी हेल्पलाइन (112) पर कॉल लगाई जा रही है और Super Admin को आपका लाइव अलर्ट भेज दिया गया है।');
+  window.location.href = 'tel:112';
+}
+
+function saveSosLog(entry) {
+  const logs = JSON.parse(localStorage.getItem('mk_sos_logs') || '[]');
+  if (!logs.some(l => l.id === entry.id)) {
+    logs.unshift(entry);
+    localStorage.setItem('mk_sos_logs', JSON.stringify(logs));
+  }
+}
+// ============================================================================
+// PART 4 OF 10: Complete Kaam ki List (6 Regular Categories + Special Boy/Girl Roles)
+// File Name: app-catalog.js
+// ============================================================================
+
+const DEFAULT_CATALOG = {
+  overtimeMultiplier: 1.5,
+  regularCategories: [
+    {
+      id: 'cat_const',
+      name: 'Construction & Labor (निर्माण व मज़दूरी)',
+      baseHourlyRate: 80,
+      platformFee: 10,
+      subcategories: [
+        'Helper / Majdoor (हेल्पर)',
+        'Rajmistri / Mason (राजमिस्त्री)',
+        'Painter / Putty (पेंटर)',
+        'Tiles & Marble Fitter (टाइल्स मिस्त्री)',
+        'Centering / Shuttering Worker',
+        'Loading & Unloading Labor'
+      ]
+    },
+    {
+      id: 'cat_dom',
+      name: 'Domestic & Cleaning (घरेलू व सफाई कार्य)',
+      baseHourlyRate: 80,
+      platformFee: 10,
+      subcategories: [
+        'House Cleaning / Jhadu-Pocha',
+        'Deep Kitchen & Bathroom Cleaning',
+        'Utensil Washing (बर्तन सफाई)',
+        'Cook / Rasoiya (खाना बनाने वाले)',
+        'Patient / Elderly Caretaker',
+        'Water Tank & Sofa Cleaning'
+      ]
+    },
+    {
+      id: 'cat_del',
+      name: 'Delivery & Logistics (डिलीवरी व लोडिंग)',
+      baseHourlyRate: 100,
+      platformFee: 10,
+      subcategories: [
+        'Local Bike Delivery Rider',
+        'Tempo / Pickup Loader',
+        'Warehouse Packing Staff',
+        'Shop Goods Shifting Helper',
+        'House Shifting / Packers'
+      ]
+    },
+    {
+      id: 'cat_event',
+      name: 'Event & Catering (शादी व इवेंट स्टाफ)',
+      baseHourlyRate: 100,
+      platformFee: 10,
+      subcategories: [
+        'Catering Waiter / Server',
+        'Halwai / Cooking Assistant',
+        'Tent & Stage Decorator',
+        'Event Cleaner / Dish Washer',
+        'Sound & Light Setup Helper'
+      ]
+    },
+    {
+      id: 'cat_rep',
+      name: 'Repair & Maintenance (रिपेयर व कारीगर)',
+      baseHourlyRate: 130,
+      platformFee: 10,
+      subcategories: [
+        'Electrician (इलेक्ट्रीशियन)',
+        'Plumber (प्लंबर)',
+        'Carpenter / Suthar (बढ़ई)',
+        'AC / Fridge Technician',
+        'Welder & Fabrication Worker'
+      ]
+    },
+    {
+      id: 'cat_agri',
+      name: 'Agriculture & Gardening (खेती व बागवानी)',
+      baseHourlyRate: 80,
+      platformFee: 10,
+      subcategories: [
+        'Mali / Garden Maintenance',
+        'Farm Harvesting Labor (कटाई)',
+        'Plantation & Nursery Worker',
+        'Grass Cutting & Lawn Care',
+        'Farm Loading Helper'
+      ]
+    }
+  ],
+  specialRoles: [
+    { id: 'sp_gym', name: 'Gym Trainer (जिम ट्रेनर)', baseHourlyRate: 120, platformFee: 100 },
+    { id: 'sp_jewel', name: 'Jewelry Shop Worker (ज्वेलरी शॉप वर्कर)', baseHourlyRate: 120, platformFee: 100 },
+    { id: 'sp_cake', name: 'Cake Shop Worker (केक शॉप वर्कर)', baseHourlyRate: 120, platformFee: 100 },
+    { id: 'sp_cloth', name: 'Cloth Center Worker (कपड़ा दुकान वर्कर)', baseHourlyRate: 120, platformFee: 100 }
+  ]
+};
+
+function getCatalogData() {
+  const stored = localStorage.getItem('mk_catalog_data');
+  if (!stored) {
+    localStorage.setItem('mk_catalog_data', JSON.stringify(DEFAULT_CATALOG));
+    return DEFAULT_CATALOG;
+  }
+  return JSON.parse(stored);
+}
+
+function saveCatalogData(data) {
+  localStorage.setItem('mk_catalog_data', JSON.stringify(data));
+}
+
+let malikDraftItems = [];
+
+function initCatalogAndPricing(user) {
+  const kaamTab = document.getElementById('tab-kaam');
+  if (!kaamTab || !user) return;
+
+  if (user.role === 'malik') {
+    renderMalikCatalogUI(user);
+  }
+}
+
+function renderMalikCatalogUI(user) {
+  const catalog = getCatalogData();
+  const kaamTab = document.getElementById('tab-kaam');
+
+  kaamTab.innerHTML = `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-gray-900">📋 Kaam ki List (काम चुनें)</h2>
+          <p class="text-xs text-gray-500">एक या एक से ज़्यादा काम चुनें, फिर नीचे घंटे और रेट तय करें</p>
+        </div>
+        <span class="text-xs font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-200">
+          Wallet: ₹${user.walletBalance}
+        </span>
+      </div>
+
+      <!-- SECTION A: REGULAR WORK LIST (SAMANYA KAAM) -->
+      <div class="bg-white border border-gray-200 rounded-2xl p-3.5 space-y-2.5 card-shadow">
+        <div class="flex items-center justify-between border-b pb-2">
+          <h3 class="font-extrabold text-sm text-indigo-800">Section A: Samanya Kaam (Regular Work)</h3>
+          <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Fee: ₹10 / Worker</span>
+        </div>
+
+        <div class="space-y-2">
+          ${catalog.regularCategories.map(cat => `
+            <details class="border border-gray-200 rounded-xl overflow-hidden">
+              <summary class="cursor-pointer bg-gray-50 hover:bg-indigo-50/60 p-3 flex items-center justify-between text-xs font-bold text-gray-800 list-none">
+                <span>${cat.name}</span>
+                <span class="text-[11px] text-indigo-600 font-extrabold">Base ₹${cat.baseHourlyRate}/hr <i class="fa-solid fa-chevron-down ml-1"></i></span>
+              </summary>
+              <div class="p-2.5 bg-white grid grid-cols-1 gap-1.5 border-t">
+                ${cat.subcategories.map(sub => {
+                  const itemKey = `reg_${cat.id}_${sub}`;
+                  const isAdded = malikDraftItems.some(d => d.key === itemKey);
+                  return `
+                    <div class="flex items-center justify-between p-2 rounded-lg border ${isAdded ? 'border-indigo-500 bg-indigo-50/50' : 'border-gray-100'} text-xs">
+                      <div>
+                        <p class="font-semibold text-gray-800">${sub}</p>
+                        <p class="text-[10px] text-gray-500">Min Base Rate: ₹${cat.baseHourlyRate}/hr • Fee: ₹${cat.platformFee}</p>
+                      </div>
+                      <button onclick="toggleDraftJob('${itemKey}', '${sub.replace(/'/g, "\\'")}', 'regular', ${cat.baseHourlyRate}, ${cat.platformFee}, 'Any')"
+                        class="px-3 py-1.5 rounded-lg font-bold text-[11px] ${isAdded ? 'bg-red-100 text-red-700' : 'bg-indigo-600 text-white'}">
+                        ${isAdded ? 'हटाएं' : '+ चुनें'}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </details>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- SECTION B: SPECIAL WORK REQUEST (VISHESH KAAM WITH BOY / GIRL) -->
+      <div class="bg-white border border-amber-200 rounded-2xl p-3.5 space-y-2.5 card-shadow">
+        <div class="flex items-center justify-between border-b border-amber-100 pb-2">
+          <h3 class="font-extrabold text-sm text-amber-900">Section B: Vishesh Kaam (Special Work)</h3>
+          <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Fee: ₹100 / Worker</span>
+        </div>
+
+        <div class="space-y-2">
+          ${catalog.specialRoles.map(sp => {
+            const keyBoy = `sp_${sp.id}_Boy`;
+            const keyGirl = `sp_${sp.id}_Girl`;
+            const addedBoy = malikDraftItems.some(d => d.key === keyBoy);
+            const addedGirl = malikDraftItems.some(d => d.key === keyGirl);
+            return `
+              <div class="p-3 border border-gray-200 rounded-xl space-y-2 bg-amber-50/20">
+                <div class="flex items-center justify-between">
+                  <p class="font-bold text-xs text-gray-900">${sp.name}</p>
+                  <span class="text-[11px] font-extrabold text-amber-700">Base ₹${sp.baseHourlyRate}/hr</span>
                 </div>
-                <div class="flex gap-2">
-                  <button onclick="state.upiPendingAmount=0; render();" class="w-1/3 border py-2.5 rounded-xl text-xs font-bold">Cancel</button>
-                  <button onclick="confirmUpiTopup()" class="w-2/3 bg-green-600 text-white py-2.5 rounded-xl text-xs font-bold">✓ Confirm Payment Success</button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="toggleDraftJob('${keyBoy}', '${sp.name} (Boy)', 'special', ${sp.baseHourlyRate}, ${sp.platformFee}, 'Boy')"
+                    class="py-2 px-2 rounded-lg text-xs font-bold border flex items-center justify-center gap-1 ${addedBoy ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-700 border-gray-300'}">
+                    <i class="fa-solid fa-person"></i> ${addedBoy ? '✓ Boy Selected' : '+ Boy (लड़का)'}
+                  </button>
+                  <button onclick="toggleDraftJob('${keyGirl}', '${sp.name} (Girl)', 'special', ${sp.baseHourlyRate}, ${sp.platformFee}, 'Girl')"
+                    class="py-2 px-2 rounded-lg text-xs font-bold border flex items-center justify-center gap-1 ${addedGirl ? 'bg-pink-600 text-white border-pink-600' : 'bg-white text-gray-700 border-gray-300'}">
+                    <i class="fa-solid fa-person-dress"></i> ${addedGirl ? '✓ Girl Selected' : '+ Girl (लड़की)'}
+                  </button>
                 </div>
               </div>
-            </div>
-          ` : ''}
+            `;
+          }).join('')}
+        </div>
+      </div>
 
-          <div class="bg-white p-5 rounded-2xl border shadow-sm">
-            <h3 class="font-extrabold text-base text-slate-800 mb-3">Transaction Ledger</h3>
-            ${txList ? `<div class="space-y-2 max-h-72 overflow-y-auto">${txList}</div>` : `<p class="text-xs text-slate-500">Abhi tak koi transaction nahi hua hai.</p>`}
+      <!-- SLOT FOR PART 5 (PRICING, 4-12 HOURS, GPS RADIUS & BROADCAST) -->
+      <div id="malikPricingSlot"></div>
+    </div>
+  `;
+
+  if (typeof renderMalikPricingPanel === 'function') {
+    renderMalikPricingPanel(user);
+  }
+}
+
+function toggleDraftJob(key, title, workType, baseRate, platformFee, gender) {
+  const idx = malikDraftItems.findIndex(d => d.key === key);
+  if (idx !== -1) {
+    malikDraftItems.splice(idx, 1);
+  } else {
+    malikDraftItems.push({
+      key,
+      title,
+      workType,
+      baseRate,
+      extraOffer: 0,
+      hours: 8,
+      workersCount: 1,
+      gender,
+      platformFee
+    });
+  }
+  renderMalikCatalogUI(getCurrentUser());
+}
+
+function clearMalikDraft() {
+  malikDraftItems = [];
+  renderMalikCatalogUI(getCurrentUser());
+}
+// ============================================================================
+// PART 5 OF 10: 4-12 Hr Shift, Base Rate + Extra Offer Calculator, GPS Radius & Broadcast
+// File Name: app-pricing.js
+// ============================================================================
+
+let malikCapturedCoords = { lat: 18.6517, lng: 73.7684 }; // Default Nigdi, Pimpri-Chinchwad
+
+function calculateWorkerPayout(baseRate, extraOffer, hours) {
+  const catalog = getCatalogData();
+  const mult = catalog.overtimeMultiplier || 1.5;
+  const finalHourlyRate = baseRate + extraOffer;
+
+  const regularHours = Math.min(hours, 8);
+  const overtimeHours = Math.max(0, hours - 8);
+
+  const baseWagePart = regularHours * baseRate;
+  const extraOfferPart = regularHours * extraOffer;
+  const overtimePay = Math.round(overtimeHours * finalHourlyRate * mult);
+  const combinedTotal = baseWagePart + extraOfferPart + overtimePay;
+
+  return {
+    finalHourlyRate,
+    regularHours,
+    overtimeHours,
+    baseWagePart,
+    extraOfferPart,
+    overtimePay,
+    combinedTotal
+  };
+}
+
+function renderMalikPricingPanel(user) {
+  const slot = document.getElementById('malikPricingSlot');
+  if (!slot) return;
+
+  if (malikDraftItems.length === 0) {
+    slot.innerHTML = '';
+    return;
+  }
+
+  let totalWorkersAll = 0;
+  let totalPlatformFeeRequired = 0;
+  let totalCombinedWorkerWages = 0;
+
+  const cardsHtml = malikDraftItems.map((item, index) => {
+    const calc = calculateWorkerPayout(item.baseRate, item.extraOffer, item.hours);
+    const jobFeeTotal = item.workersCount * item.platformFee;
+
+    totalWorkersAll += item.workersCount;
+    totalPlatformFeeRequired += jobFeeTotal;
+    totalCombinedWorkerWages += calc.combinedTotal * item.workersCount;
+
+    return `
+      <div class="bg-white text-gray-900 rounded-xl p-3 space-y-2.5 text-xs">
+        <div class="flex items-start justify-between border-b pb-1.5">
+          <div>
+            <p class="font-extrabold text-sm text-indigo-900">${item.title}</p>
+            <p class="text-[10px] text-gray-500">Min Base Rate: ₹${item.baseRate}/hr (Locked Floor) • Fee: ₹${item.platformFee}/worker</p>
+          </div>
+          <button onclick="malikDraftItems.splice(${index}, 1); renderMalikCatalogUI(getCurrentUser());" class="text-red-500 hover:text-red-700 font-bold">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+
+        <!-- Workers Count & Fixed 4-12 Hours Shift -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-gray-600 mb-1">कितने कामगार चाहिए?</label>
+            <div class="flex items-center border rounded-lg overflow-hidden">
+              <button type="button" onclick="updateDraftWorkers(${index}, -1)" class="px-2.5 py-1.5 bg-gray-100 font-bold">-</button>
+              <span class="flex-1 text-center font-extrabold">${item.workersCount}</span>
+              <button type="button" onclick="updateDraftWorkers(${index}, 1)" class="px-2.5 py-1.5 bg-gray-100 font-bold">+</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-gray-600 mb-1">काम के घंटे (4 से 12 घंटे)</label>
+            <select onchange="updateDraftHours(${index}, this.value)" class="w-full p-1.5 border rounded-lg font-extrabold text-indigo-700 bg-indigo-50">
+              ${[4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => `
+                <option value="${h}" ${item.hours === h ? 'selected' : ''}>
+                  ${h} Hours ${h > 8 ? '(+Overtime)' : ''}
+                </option>
+              `).join('')}
+            </select>
           </div>
         </div>
-      `;
+
+        <!-- Minimum Base Rate Lock + Malik Extra Offer Addition -->
+        <div class="bg-gray-50 border rounded-lg p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-gray-700">Base Rate: ₹${item.baseRate}/hr</span>
+            <span class="font-extrabold text-emerald-700">Extra Offer: +₹${item.extraOffer}/hr</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="addExtraOffer(${index}, 10)" class="flex-1 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded font-bold text-[11px]">+₹10/hr</button>
+            <button type="button" onclick="addExtraOffer(${index}, 20)" class="flex-1 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded font-bold text-[11px]">+₹20/hr</button>
+            <button type="button" onclick="addExtraOffer(${index}, 50)" class="flex-1 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded font-bold text-[11px]">+₹50/hr</button>
+            <button type="button" onclick="resetExtraOffer(${index})" class="px-2 py-1 bg-gray-200 text-gray-700 rounded font-bold text-[10px]">Reset</button>
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-500">या अपनी पसंद का कुल प्रति-घंटा रेट डालें (Min ₹${item.baseRate}/hr):</label>
+            <input type="number" min="${item.baseRate}" value="${calc.finalHourlyRate}"
+              onchange="setCustomTotalHourlyRate(${index}, this.value)"
+              class="w-full mt-1 p-1.5 border rounded font-bold text-xs" />
+          </div>
+        </div>
+
+        <!-- Combined Total Worker Payout Breakdown -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 space-y-1">
+          <div class="flex justify-between text-[11px] text-gray-600">
+            <span>Base Pay (${calc.regularHours}h × ₹${item.baseRate}):</span>
+            <span>₹${calc.baseWagePart}</span>
+          </div>
+          <div class="flex justify-between text-[11px] text-emerald-700 font-semibold">
+            <span>+ Malik Extra Offer (+₹${item.extraOffer}/hr):</span>
+            <span>+₹${calc.extraOfferPart}</span>
+          </div>
+          ${calc.overtimeHours > 0 ? `
+            <div class="flex justify-between text-[11px] text-amber-700 font-semibold">
+              <span>+ Overtime (${calc.overtimeHours}h @ 1.5x):</span>
+              <span>+₹${calc.overtimePay}</span>
+            </div>
+          ` : ''}
+          <div class="flex justify-between text-xs font-extrabold text-gray-900 border-t border-emerald-200 pt-1">
+            <span>Combined Total Payout (1 Kamgar):</span>
+            <span class="text-emerald-700 text-sm">₹${calc.combinedTotal}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  slot.innerHTML = `
+    <div class="bg-indigo-950 text-white rounded-2xl p-4 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-indigo-800 pb-2">
+        <h3 class="font-extrabold text-sm text-amber-400">
+          <i class="fa-solid fa-sliders mr-1"></i> चुने गए काम और रेट सेटिंग (${malikDraftItems.length})
+        </h3>
+        <button onclick="clearMalikDraft()" class="text-[11px] text-red-300 underline">सब हटाएं</button>
+      </div>
+
+      <div class="space-y-3">${cardsHtml}</div>
+
+      <!-- Hyperlocal GPS Search Radius (3 km / 5 km / 10 km) -->
+      <div class="bg-indigo-900/80 border border-indigo-700 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-indigo-100">
+            <i class="fa-solid fa-location-crosshairs text-emerald-400 mr-1"></i> काम की दूरी (GPS Radius)
+          </label>
+          <button type="button" onclick="captureMalikGps()" class="text-[10px] bg-emerald-600 px-2 py-1 rounded font-bold">
+            📍 Live GPS लें
+          </button>
+        </div>
+        <p id="malikGpsStatus" class="text-[11px] text-indigo-200">Location: ${user.city || 'Nigdi, Pimpri-Chinchwad'}</p>
+        <div class="grid grid-cols-3 gap-2">
+          <label class="cursor-pointer">
+            <input type="radio" name="gpsRadius" value="3" checked class="peer hidden" />
+            <div class="text-center py-2 rounded-lg border border-indigo-600 peer-checked:bg-emerald-500 peer-checked:text-white text-xs font-bold">3 km</div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="gpsRadius" value="5" class="peer hidden" />
+            <div class="text-center py-2 rounded-lg border border-indigo-600 peer-checked:bg-emerald-500 peer-checked:text-white text-xs font-bold">5 km</div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="gpsRadius" value="10" class="peer hidden" />
+            <div class="text-center py-2 rounded-lg border border-indigo-600 peer-checked:bg-emerald-500 peer-checked:text-white text-xs font-bold">10 km</div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Grand Summary & Pre-Request Wallet Validation Info -->
+      <div class="bg-white text-gray-900 rounded-xl p-3 space-y-1.5 text-xs">
+        <div class="flex justify-between">
+          <span class="text-gray-600">कुल कामगार (Total Kamgars):</span>
+          <span class="font-extrabold">${totalWorkersAll} Workers</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">कामगारों को कुल भुगतान (Direct Wage):</span>
+          <span class="font-extrabold text-emerald-700">₹${totalCombinedWorkerWages}</span>
+        </div>
+        <div class="flex justify-between border-t pt-1.5">
+          <span class="font-bold text-gray-800">Required Wallet Balance (Platform Fee):</span>
+          <span class="font-extrabold text-indigo-700 text-sm">₹${totalPlatformFeeRequired}</span>
+        </div>
+        <p class="text-[10px] text-gray-500">
+          *नोट: रिक्वेस्ट भेजते समय पैसे नहीं कटेंगे—जब कामगार Accept करेगा, तभी ₹10/₹100 फीस कटेगी।
+        </p>
+      </div>
+
+      <button onclick="broadcastMalikJobRequest()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg flex items-center justify-center gap-2">
+// ============================================================================
+// PART 6 OF 10: Kamgar Skill Setup, Voice/Ringtone Alert & Combined Payout Cards
+// File Name: app-kamgar-feed.js
+// ============================================================================
+
+let lastAlertedRequestIds = new Set();
+let isSkillEditorOpen = false;
+
+function initKamgarFeed(user) {
+  const kaamTab = document.getElementById('tab-kaam');
+  if (!kaamTab || !user || user.role !== 'kamgar') return;
+
+  // Check Single Active Job Lock first
+  const assignments = JSON.parse(localStorage.getItem('mk_active_assignments') || '[]');
+  const myActiveJob = assignments.find(a => a.kamgarId === user.id && a.status === 'ongoing');
+
+  if (myActiveJob) {
+    kaamTab.innerHTML = `
+      <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-center space-y-3 card-shadow">
+        <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-2xl mx-auto">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h3 class="font-extrabold text-base text-amber-900">एक समय में केवल 1 काम (Single Active Job Rule)</h3>
+        <p class="text-xs text-amber-800 leading-relaxed">
+          आपका एक काम (<strong>${myActiveJob.title}</strong>) अभी चालू है। जब तक यह काम पूरा नहीं हो जाता, आप कोई नया काम नहीं देख या स्वीकार कर सकते।
+        </p>
+        <button onclick="switchTab('history')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow">
+          चालू काम की स्क्रीन खोलें (Go to Active Job)
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  // Open Skill Selector if skills are not configured yet
+  if (!user.skills || user.skills.length === 0 || isSkillEditorOpen) {
+    renderKamgarSkillSelector(user);
+    return;
+  }
+
+  // Strict Duty ON / OFF Check
+  if (!user.dutyOn) {
+    kaamTab.innerHTML = `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-gray-900">📋 Kaam ki List (Job Feed)</h2>
+          <button onclick="openSkillEditor()" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-3 py-1.5 rounded-xl border border-indigo-200">
+            <i class="fa-solid fa-wrench mr-1"></i> Skills (${user.skills.length})
+          </button>
+        </div>
+
+        <div class="bg-red-50 border-2 border-red-200 p-6 rounded-2xl text-center space-y-3 card-shadow">
+          <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-3xl mx-auto">
+            <i class="fa-solid fa-power-off"></i>
+          </div>
+          <h3 class="font-extrabold text-red-700 text-base">आपकी ड्यूटी बंद (OFF) है!</h3>
+          <p class="text-xs text-red-600 leading-relaxed">
+            Turn Duty ON (Green) in your profile or above to receive work requests.<br/>
+            नए काम की रिक्वेस्ट पाने के लिए अपनी ड्यूटी <strong>ON (हरा बटन)</strong> करें।
+          </p>
+          <button onclick="toggleKamgarDuty()" style="background-color: #16A34A;" class="text-white font-extrabold px-6 py-3 rounded-xl text-xs shadow-lg">
+            <i class="fa-solid fa-power-off mr-1"></i> अभी Duty ON करें (Turn Green)
+          </button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // Filter matching open requests (Skill + GPS Radius + Available Slots)
+  const openRequests = JSON.parse(localStorage.getItem('mk_open_requests') || '[]');
+  const matchingJobs = openRequests.filter(req => {
+    if (req.status !== 'open') return false;
+    if (req.workersAccepted >= req.workersNeeded) return false;
+    if (req.malikId === user.id) return false;
+    if (!user.skills.includes(req.jobKey)) return false;
+
+    const distKm = computeDemoDistanceKm(user, req);
+    req._computedDistance = distKm;
+    return distKm <= req.radiusKm;
+  });
+
+  // Play Loud Ringtone + Hindi Voice Alert for new matching requests
+  const newUnalerted = matchingJobs.find(j => !lastAlertedRequestIds.has(j.id));
+  if (newUnalerted) {
+    lastAlertedRequestIds.add(newUnalerted.id);
+    playHindiVoiceAndRingtoneAlert();
+  }
+
+  kaamTab.innerHTML = `
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-gray-900">🔔 लाइव काम की रिक्वेस्ट</h2>
+          <p class="text-[11px] text-emerald-700 font-bold">● Duty ON • Matching ${user.skills.length} selected skills</p>
+        </div>
+        <button onclick="openSkillEditor()" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold px-3 py-1.5 rounded-xl border border-indigo-200">
+          <i class="fa-solid fa-pen-to-square mr-1"></i> Edit Skills
+        </button>
+      </div>
+
+      ${matchingJobs.length === 0 ? `
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 text-center space-y-2 card-shadow">
+          <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center text-xl mx-auto animate-bounce">
+            <i class="fa-solid fa-satellite-dish"></i>
+          </div>
+          <h3 class="font-bold text-sm text-gray-800">आपके क्षेत्र में नए काम खोजे जा रहे हैं...</h3>
+          <p class="text-xs text-gray-500">
+            जैसे ही कोई मालिक आपकी चुनी हुई स्किल का काम पोस्ट करेगा, आपको तुरंत <strong>रिंगटोन और हिंदी आवाज़</strong> में अलर्ट मिलेगा।
+          </p>
+        </div>
+      ` : matchingJobs.map(req => renderKamgarJobCard(req, user)).join('')}
+    </div>
+  `;
+}
+
+// ============================================================================
+// KAMGAR SKILL SETUP UI
+// ============================================================================
+function openSkillEditor() {
+  isSkillEditorOpen = true;
+  renderKamgarSkillSelector(getCurrentUser());
+}
+
+function renderKamgarSkillSelector(user) {
+  const catalog = getCatalogData();
+  const kaamTab = document.getElementById('tab-kaam');
+  const selected = new Set(user.skills || []);
+
+  kaamTab.innerHTML = `
+    <div class="space-y-4">
+      <div class="bg-indigo-50 border border-indigo-200 p-3.5 rounded-2xl">
+        <h2 class="font-extrabold text-base text-indigo-950">🛠️ अपनी स्किल्स चुनें (Select Your Work Skills)</h2>
+        <p class="text-xs text-indigo-700 mt-0.5">
+          आप जो-जो काम कर सकते हैं उन पर टिक करें। आपको केवल उन्हीं कामों की रिक्वेस्ट मिलेंगी।
+        </p>
+      </div>
+
+      <div class="bg-white border rounded-2xl p-3.5 space-y-3 card-shadow">
+        <h3 class="font-extrabold text-xs text-gray-700 uppercase">Samanya Kaam (Regular Work)</h3>
+        ${catalog.regularCategories.map(cat => `
+          <div class="space-y-1.5 border-b pb-2.5 last:border-b-0">
+            <p class="font-bold text-xs text-indigo-700">${cat.name}</p>
+            <div class="grid grid-cols-1 gap-1.5">
+              ${cat.subcategories.map(sub => {
+                const key = `reg_${cat.id}_${sub}`;
+                return `
+                  <label class="flex items-center gap-2.5 p-2 rounded-lg border border-gray-100 hover:bg-gray-50 cursor-pointer text-xs">
+                    <input type="checkbox" value="${key}" class="kamgar-skill-chk w-4 h-4 accent-emerald-600" ${selected.has(key) ? 'checked' : ''} />
+                    <span class="font-medium text-gray-800">${sub}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="bg-white border rounded-2xl p-3.5 space-y-2.5 card-shadow">
+        <h3 class="font-extrabold text-xs text-amber-800 uppercase">Vishesh Kaam (Special Work Roles)</h3>
+        ${catalog.specialRoles.map(sp => {
+          const keyBoy = `sp_${sp.id}_Boy`;
+          const keyGirl = `sp_${sp.id}_Girl`;
+          return `
+            <div class="p-2.5 border rounded-xl space-y-1.5 bg-amber-50/20">
+              <p class="font-bold text-xs text-gray-800">${sp.name}</p>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <label class="flex items-center gap-2 p-1.5 bg-white border rounded-lg cursor-pointer">
+                  <input type="checkbox" value="${keyBoy}" class="kamgar-skill-chk w-4 h-4 accent-indigo-600" ${selected.has(keyBoy) ? 'checked' : ''} />
+                  <span>Boy (लड़का)</span>
+                </label>
+                <label class="flex items-center gap-2 p-1.5 bg-white border rounded-lg cursor-pointer">
+                  <input type="checkbox" value="${keyGirl}" class="kamgar-skill-chk w-4 h-4 accent-pink-600" ${selected.has(keyGirl) ? 'checked' : ''} />
+                  <span>Girl (लड़की)</span>
+                </label>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <button onclick="saveKamgarSkills()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg">
+        <i class="fa-solid fa-check-double mr-1"></i> स्किल्स सेव करें (Save My Skills)
+      </button>
+    </div>
+  `;
+}
+
+function saveKamgarSkills() {
+  const checkboxes = document.querySelectorAll('.kamgar-skill-chk:checked');
+  const chosenSkills = Array.from(checkboxes).map(cb => cb.value);
+
+  if (chosenSkills.length === 0) {
+    alert('⚠️ कृपया कम से कम एक काम (Skill) ज़रूर चुनें।');
+    return;
+  }
+
+  const user = getCurrentUser();
+  user.skills = chosenSkills;
+  updateCurrentUser(user);
+  isSkillEditorOpen = false;
+  initKamgarFeed(user);
+}
+
+// ============================================================================
+// COMBINED TOTAL PAYOUT CARD DISPLAY FOR KAMGAR
+// ============================================================================
+function renderKamgarJobCard(req, user) {
+  const hasExtra = req.extraOffer > 0;
+  const remainingWorkers = req.workersNeeded - req.workersAccepted;
+
+  return `
+    <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 space-y-3 card-shadow">
+// ============================================================================
+// PART 7 OF 10: Single Active Job Rule & Simultaneous Dual Wallet Fee Deduction
+// File Name: app-matching-fee.js
+// ============================================================================
+
+function acceptJobRequest(requestId) {
+  const kamgar = getCurrentUser();
+  if (!kamgar || kamgar.role !== 'kamgar') return;
+
+  // 1. Strict Duty ON Check
+  if (!kamgar.dutyOn) {
+    alert('⚠️ आपकी ड्यूटी बंद (OFF) है! पहले Duty ON (हरा बटन) करें।');
+    return;
+  }
+
+  // 2. Single Active Job Rule Check (Kamgar can accept only 1 job as 1 worker at a time)
+  const assignments = JSON.parse(localStorage.getItem('mk_active_assignments') || '[]');
+  const alreadyOngoing = assignments.some(a => a.kamgarId === kamgar.id && a.status === 'ongoing');
+  if (alreadyOngoing) {
+    alert('⚠️ आपका एक काम पहले से चालू है! एक समय में केवल 1 काम ही स्वीकार कर सकते हैं।');
+    return;
+  }
+
+  // 3. Find Open Request
+  const openRequests = JSON.parse(localStorage.getItem('mk_open_requests') || '[]');
+  const reqIdx = openRequests.findIndex(r => r.id === requestId);
+  if (reqIdx === -1) {
+    alert('यह रिक्वेस्ट अब उपलब्ध नहीं है।');
+    if (typeof initKamgarFeed === 'function') initKamgarFeed(kamgar);
+    return;
+  }
+
+  const req = openRequests[reqIdx];
+  if (req.status !== 'open' || req.workersAccepted >= req.workersNeeded) {
+    alert('इस काम के सभी स्लॉट भर चुके हैं।');
+    if (typeof initKamgarFeed === 'function') initKamgarFeed(kamgar);
+    return;
+  }
+
+  const fee = req.platformFee; // ₹10 for Regular Work, ₹100 for Special Work
+
+  // 4. Kamgar Wallet Balance Check
+  if (kamgar.walletBalance < fee) {
+    alert(
+      `⚠️ आपके वॉलेट में पर्याप्त बैलेंस नहीं है!\n` +
+      `इस काम को Accept करने के लिए ₹${fee} शुल्क चाहिए (आपका बैलेंस: ₹${kamgar.walletBalance})।\n` +
+      `कृपया पहले UPI से वॉलेट रिचार्ज करें।`
+    );
+    openUpiModal();
+    return;
+  }
+
+  // 5. Malik Wallet Balance Check (Atomic verification before simultaneous deduction)
+  const allUsers = getAllUsers();
+  const malikIdx = allUsers.findIndex(u => u.id === req.malikId);
+  const kamgarIdx = allUsers.findIndex(u => u.id === kamgar.id);
+
+  if (malikIdx === -1 || allUsers[malikIdx].walletBalance < fee) {
+    alert('⚠️ मालिक (Work Provider) के वॉलेट में अभी पर्याप्त बैलेंस नहीं है। कृपया दूसरी रिक्वेस्ट देखें।');
+    return;
+  }
+
+  const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const assignmentId = 'JOB_' + Date.now();
+
+  // 6. SIMULTANEOUS DEDUCTION FROM BOTH KAMGAR AND MALIK WALLETS
+  allUsers[kamgarIdx].walletBalance -= fee;
+  allUsers[kamgarIdx].transactions.unshift({
+    id: 'FEE_K_' + Math.floor(100000 + Math.random() * 900000),
+    type: 'debit',
+    title: `Job Acceptance Fee (${req.title})`,
+    amount: fee,
+    date: nowStr
+  });
+  allUsers[kamgarIdx].activeJobId = assignmentId;
+
+  allUsers[malikIdx].walletBalance -= fee;
+  allUsers[malikIdx].transactions.unshift({
+    id: 'FEE_M_' + Math.floor(100000 + Math.random() * 900000),
+    type: 'debit',
+    title: `Worker Hired Fee (${req.title})`,
+    amount: fee,
+    date: nowStr
+  });
+
+  saveAllUsers(allUsers);
+
+  // 7. Update Open Request Worker Slots
+  req.workersAccepted += 1;
+  if (req.workersAccepted >= req.workersNeeded) {
+    req.status = 'filled';
+  }
+  openRequests[reqIdx] = req;
+  localStorage.setItem('mk_open_requests', JSON.stringify(openRequests));
+
+  // 8. Create Active Job Assignment Record (Unlocks Contact & 4 Action Tools)
+  const newAssignment = {
+    id: assignmentId,
+    requestId: req.id,
+    malikId: req.malikId,
+    malikName: req.malikName,
+    malikPhone: req.malikPhone,
+    malikCity: req.malikCity,
+    malikCoords: req.malikCoords,
+    kamgarId: kamgar.id,
+    kamgarName: kamgar.name,
+    kamgarPhone: kamgar.phone,
+    title: req.title,
+    workType: req.workType,
+    hours: req.hours,
+    baseRate: req.baseRate,
+    extraOffer: req.extraOffer,
+    combinedTotalPayout: req.combinedTotalPayout,
+    feeDeductedEach: fee,
+    malikWorkDone: false,
+    kamgarWorkDone: false,
+    status: 'ongoing',
+    acceptedTimestamp: Date.now(),
+    startedAt: nowStr,
+    completedAt: null
+  };
+
+  assignments.unshift(newAssignment);
+  localStorage.setItem('mk_active_assignments', JSON.stringify(assignments));
+
+  // 9. Refresh UI & Switch to Active Job Screen
+  const refreshedKamgar = getCurrentUser();
+  updateWalletUI(refreshedKamgar);
+
+  alert(
+    `🎉 काम स्वीकार हो गया है!\n` +
+    `आपके और मालिक दोनों के वॉलेट से ₹${fee} प्लेटफॉर्म शुल्क कट गया है। अब आप मालिक का नंबर, लोकेशन और सपोर्ट टूल्स देख सकते हैं।`
+  );
+
+  if (typeof initActiveJobAndHistory === 'function') {
+    initActiveJobAndHistory(refreshedKamgar);
+  }
+  switchTab('history');
+}
+// ============================================================================
+// PART 8 OF 10: Active Job Contact Tools (4 Buttons), In-App Support & No-Show Refund
+// File Name: app-active-job.js
+// ============================================================================
+
+function initActiveJobAndHistory(user) {
+  if (!user) return;
+  renderActiveJobBanner(user);
+  if (typeof renderWorkHistoryTab === 'function') {
+    renderWorkHistoryTab(user);
+  }
+}
+
+// 1. RENDER ACTIVE ONGOING JOB CARD (UNLOCKS CONTACT, 4 TOOLS & CUSTOMER SUPPORT)
+function renderActiveJobBanner(user) {
+  const slot = document.getElementById('activeJobBannerSlot');
+  if (!slot) return;
+
+  const assignments = JSON.parse(localStorage.getItem('mk_active_assignments') || '[]');
+  const myOngoingJobs = assignments.filter(a =>
+    a.status === 'ongoing' && (a.malikId === user.id || a.kamgarId === user.id)
+  );
+
+  if (myOngoingJobs.length === 0) {
+    slot.innerHTML = '';
+    return;
+  }
+
+  slot.innerHTML = myOngoingJobs.map(job => buildActiveJobCardHtml(job, user)).join('');
+}
+
+function buildActiveJobCardHtml(job, user) {
+  const isMalik = user.id === job.malikId;
+  const otherName = isMalik ? job.kamgarName : job.malikName;
+  const otherPhone = isMalik ? job.kamgarPhone : job.malikPhone;
+  const otherRoleLabel = isMalik ? 'Kamgar (कामगार)' : 'Malik (मालिक)';
+  const cleanPhone = otherPhone.replace(/[^0-9]/g, '');
+
+  const iClickedDone = isMalik ? job.malikWorkDone : job.kamgarWorkDone;
+  const otherClickedDone = isMalik ? job.kamgarWorkDone : job.malikWorkDone;
+
+  // 30-Minute No-Show Protection Check for Malik
+  const elapsedMins = Math.floor((Date.now() - (job.acceptedTimestamp || Date.now())) / 60000);
+  const canReportNoShow = isMalik && elapsedMins <= 30;
+
+  const mapsUrl = job.malikCoords
+    ? `https://google.com{job.malikCoords.lat},${job.malikCoords.lng}`
+    : `https://google.com{encodeURIComponent(job.malikCity || 'Nigdi, Pimpri-Chinchwad')}`;
+
+  return `
+    <div class="bg-gradient-to-b from-indigo-900 to-indigo-950 text-white rounded-2xl p-4 space-y-3.5 shadow-xl border-2 border-emerald-400">
+      <!-- Status Header -->
+      <div class="flex items-center justify-between border-b border-indigo-700 pb-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="text-xs font-extrabold uppercase tracking-wide text-emerald-300">Active Ongoing Job</span>
+        </div>
+        <span class="text-[10px] bg-indigo-800 px-2 py-0.5 rounded font-mono">${job.id}</span>
+      </div>
+
+      <!-- Job & Combined Payout Summary -->
+      <div class="bg-white/10 rounded-xl p-3 flex justify-between items-center">
+        <div>
+          <h3 class="font-extrabold text-sm text-white">${job.title}</h3>
+          <p class="text-[11px] text-indigo-200">Shift: ${job.hours} Hours • Fee Deducted: ₹${job.feeDeductedEach}</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[10px] text-emerald-300 font-bold">Total Payout</p>
+          <p class="text-base font-extrabold text-emerald-400">₹${job.combinedTotalPayout}</p>
+        </div>
+      </div>
+
+      <!-- Unlocked Contact Details (Automatically hidden after Work Done) -->
+      <div class="bg-white text-gray-900 rounded-xl p-3 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-bold text-gray-400 uppercase">${otherRoleLabel}</p>
+          <p class="font-extrabold text-sm text-gray-900">${otherName}</p>
+          <p class="text-xs font-bold text-indigo-700 mt-0.5">
+            <i class="fa-solid fa-phone mr-1"></i> ${otherPhone}
+          </p>
+        </div>
+        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+          🔓 Unlocked
+        </span>
+      </div>
+
+      <!-- 4 INTERACTIVE ACTION BUTTONS (Call, WhatsApp, GPS Location, Voice Chat) -->
+      <div class="grid grid-cols-4 gap-2 text-center text-[11px] font-bold">
+        <a href="tel:${otherPhone}" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 px-1 rounded-xl flex flex-col items-center gap-1 shadow">
+          <i class="fa-solid fa-phone text-sm"></i>
+          <span>Call</span>
+        </a>
+        <a href="https://wa.me{cleanPhone}?text=${encodeURIComponent('Namaste, Malik-Kamgar app se sampark kar raha hoon (' + job.title + ')')}" target="_blank" class="bg-green-600 hover:bg-green-500 text-white py-2.5 px-1 rounded-xl flex flex-col items-center gap-1 shadow">
+          <i class="fa-brands fa-whatsapp text-sm"></i>
+          <span>WhatsApp</span>
+        </a>
+        <a href="${mapsUrl}" target="_blank" class="bg-sky-600 hover:bg-sky-500 text-white py-2.5 px-1 rounded-xl flex flex-col items-center gap-1 shadow">
+          <i class="fa-solid fa-location-dot text-sm"></i>
+          <span>GPS Map</span>
+        </a>
+        <button onclick="openVoiceWalkieTalkie('${job.id}', '${otherName.replace(/'/g, "\\'")}')" class="bg-purple-600 hover:bg-purple-500 text-white py-2.5 px-1 rounded-xl flex flex-col items-center gap-1 shadow">
+          <i class="fa-solid fa-microphone-lines text-sm"></i>
+          <span>Voice Chat</span>
+        </button>
+      </div>
+
+      <!-- IN-APP CUSTOMER SUPPORT (DURING ACTIVE JOB ONLY) + 30-MIN NO-SHOW BUTTON -->
+      <div class="pt-1 flex gap-2">
+        <button onclick="openActiveJobSupportModal('${job.id}', '${job.title.replace(/'/g, "\\'")}')" class="flex-1 bg-amber-500 hover:bg-amber-600 text-gray-950 font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow">
+          <i class="fa-solid fa-headset"></i> Customer Support / Help
+        </button>
+
+        ${canReportNoShow ? `
+          <button onclick="reportKamgarNoShow('${job.id}')" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1 shadow" title="Valid within 30 mins of acceptance">
+            <i class="fa-solid fa-user-xmark"></i> No-Show
+          </button>
+        ` : ''}
+      </div>
+
+      <!-- MUTUAL WORK COMPLETION ("WORK DONE") -->
+      <div class="border-t border-indigo-700 pt-3 space-y-2">
+        ${iClickedDone ? `
+          <div class="bg-amber-900/60 border border-amber-400/50 text-amber-200 text-xs font-bold p-2.5 rounded-xl text-center">
+            <i class="fa-solid fa-hourglass-half mr-1"></i> Waiting for ${isMalik ? 'Kamgar' : 'Malik'} to confirm "Work Done"...
+          </div>
+        ` : `
+          <button onclick="confirmMutualWorkDone('${job.id}')" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3 rounded-xl text-sm shadow-lg flex items-center justify-center gap-2">
+            <i class="fa-solid fa-circle-check text-base"></i> Work Done (काम पूरा हुआ)
+          </button>
+        `}
+        ${otherClickedDone && !iClickedDone ? `
+          <p class="text-[11px] text-emerald-300 text-center font-semibold">
+            ✓ सामने वाले पक्ष ने "Work Done" दबा दिया है—अब आप भी कन्फर्म करें।
+          </p>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// 2. IN-APP VOICE WALKIE-TALKIE FEATURE
+function openVoiceWalkieTalkie(jobId, otherName) {
+  const msg = prompt(`🎙️ Voice Walkie-Talkie (${otherName} को वॉयस संदेश भेजें):\nअपना संदेश लिखें:`);
+  if (!msg || !msg.trim()) return;
+  alert(`🔊 Voice Message Sent to ${otherName} (Job ${jobId}):\n"${msg.trim()}"`);
+}
+
+// 3. IN-APP CUSTOMER SUPPORT (AVAILABLE ONLY WHILE JOB IS ONGOING)
+function openActiveJobSupportModal(jobId, jobTitle) {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const issueChoice = prompt(
+    `🎧 Active Job Customer Support (Job ID: ${jobId})\n` +
+    `समस्या का प्रकार चुनें (1-4 लिखें या अपनी बात लिखें):\n` +
+    `1. Payment / Rate Dispute (पैसे का विवाद)\n` +
+    `2. Worker / Employer Behavior (व्यवहार संबंधी समस्या)\n` +
+    `3. Location / Address Issue (लोकेशन की दिक्कत)\n` +
+    `4. Emergency / Other Help (अन्य सहायता)`
+  );
+
+  if (!issueChoice || !issueChoice.trim()) return;
+
+  const mapIssues = {
+    '1': 'Payment / Rate Dispute',
+    '2': 'Worker / Employer Behavior Issue',
+    '3': 'Location / Address Issue',
+    '4': 'Emergency / General Help'
+  };
+  const finalIssue = mapIssues[issueChoice.trim()] || issueChoice.trim();
+
+  const tickets = JSON.parse(localStorage.getItem('mk_support_tickets') || '[]');
+  tickets.unshift({
+    id: 'TKT_' + Date.now(),
+    jobId,
+    jobTitle,
+    userId: user.id,
+    userName: user.name,
+    userPhone: user.phone,
+    role: user.role,
+    issue: finalIssue,
+    status: 'open',
+    createdAt: new Date().toLocaleString('en-IN')
+  });
+
+  localStorage.setItem('mk_support_tickets', JSON.stringify(tickets));
+  alert(`✅ आपका कस्टमर सपोर्ट टिकट (${finalIssue}) Super Admin को भेज दिया गया है!`);
+}
+
+// 4. NO-SHOW PROTECTION & AUTOMATIC FEE REFUND (WITHIN 30 MINUTES)
+function reportKamgarNoShow(jobId) {
+  const malik = getCurrentUser();
+  if (!malik || malik.role !== 'malik') return;
+
+  if (!confirm('क्या कामगार 30 मिनट के अंदर काम पर नहीं पहुँचा?\nकन्फर्म करने पर काम रद्द होगा, आपकी ₹10/₹100 फीस वॉलेट में वापस आएगी और कामगार को No-Show Warning मिलेगी।')) {
+    return;
+  }
+
+  const assignments = JSON.parse(localStorage.getItem('mk_active_assignments') || '[]');
+  const idx = assignments.findIndex(a => a.id === jobId);
+  if (idx === -1) return;
+
+  const job = assignments[idx];
+  const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+
+  job.status = 'cancelled_noshow';
+  job.completedAt = nowStr;
+  assignments[idx] = job;
+  localStorage.setItem('mk_active_assignments', JSON.stringify(assignments));
+
+  const allUsers = getAllUsers();
+  const mIdx = allUsers.findIndex(u => u.id === job.malikId);
+  const kIdx = allUsers.findIndex(u => u.id === job.kamgarId);
+
+  if (mIdx !== -1) {
+// ============================================================================
+// PART 9 OF 10: Mutual "Work Done", Privacy Lock, 5-Star Rating & Work History
+// File Name: app-closure-rating.js
+// ============================================================================
+
+let pendingRatingContext = null;
+
+// 1. MUTUAL WORK COMPLETION ("WORK DONE") & POST-COMPLETION PRIVACY LOCK
+function confirmMutualWorkDone(jobId) {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const assignments = JSON.parse(localStorage.getItem('mk_active_assignments') || '[]');
+  const idx = assignments.findIndex(a => a.id === jobId);
+  if (idx === -1) return;
+
+  const job = assignments[idx];
+  const isMalik = user.id === job.malikId;
+
+  if (isMalik) {
+    job.malikWorkDone = true;
+  } else {
+    job.kamgarWorkDone = true;
+  }
+
+  // Mark Completed ONLY when BOTH parties click "Work Done"
+  if (job.malikWorkDone && job.kamgarWorkDone) {
+    job.status = 'completed';
+    job.completedAt = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+
+    // Unlock Kamgar's activeJobId so they can accept new requests again
+    const allUsers = getAllUsers();
+    const kIdx = allUsers.findIndex(u => u.id === job.kamgarId);
+    if (kIdx !== -1) {
+      allUsers[kIdx].activeJobId = null;
+      saveAllUsers(allUsers);
     }
 
-    function renderActiveJobCard(job, w, currentRole) {
-      const isCompleted = w.status === 'completed';
-      const otherName = currentRole === 'malik' ? w.kamgarName : job.malikName;
-      const otherPhone = currentRole === 'malik' ? w.kamgarPhone : job.malikPhone;
-      const otherLoc = currentRole === 'malik' ? w.kamgarLocation : job.malikLocation;
-      const iClickedDone = currentRole === 'malik' ? w.malikDoneClicked : w.kamgarDoneClicked;
-      const panelKey = `${job.id}_${w.kamgarId}`;
-      const gpsOpen = !!state.openGpsKeys[panelKey];
-      const voiceOpen = !!state.openVoiceKeys[panelKey];
+    assignments[idx] = job;
+    localStorage.setItem('mk_active_assignments', JSON.stringify(assignments));
 
-      const voiceItems = (w.voiceNotes || []).map(v => `
-        <div class="bg-white p-2 rounded border flex justify-between text-xs">
-          <span><b>${v.sender.toUpperCase()}:</b> 🎙️ "${v.text}"</span>
-          <span class="text-[10px] text-slate-400">${v.time}</span>
+    // Immediately lock privacy (hide numbers, 4 action tools & support button) and refresh feeds
+    const refreshedUser = getCurrentUser();
+    if (typeof renderActiveJobBanner === 'function') renderActiveJobBanner(refreshedUser);
+    renderWorkHistoryTab(refreshedUser);
+    if (typeof initKamgarFeed === 'function') initKamgarFeed(refreshedUser);
+
+    // Show Mutual 5-Star Rating Popup
+    openRatingModal(
+      isMalik ? job.kamgarId : job.malikId,
+      isMalik ? job.kamgarName : job.malikName,
+      job.id
+    );
+  } else {
+    assignments[idx] = job;
+    localStorage.setItem('mk_active_assignments', JSON.stringify(assignments));
+    if (typeof renderActiveJobBanner === 'function') renderActiveJobBanner(user);
+    renderWorkHistoryTab(user);
+    alert(
+      `✅ आपकी तरफ से "Work Done" दर्ज हो गया है।\n` +
+      `Waiting for ${isMalik ? 'Kamgar' : 'Malik'} to confirm "Work Done".`
+    );
+  }
+}
+
+// 2. MUTUAL 1-TO-5 STAR RATING MODAL WITH QUICK TAGS
+function openRatingModal(targetUserId, targetName, jobId) {
+  pendingRatingContext = { targetUserId, targetName, jobId, selectedStars: 5, selectedTag: 'On Time' };
+
+  let modal = document.getElementById('ratingModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'ratingModal';
+    modal.className = 'fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4';
+    document.body.appendChild(modal);
+  }
+
+  modal.innerHTML = `
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 text-center shadow-2xl">
+      <div class="w-14 h-14 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center text-3xl mx-auto">
+        <i class="fa-solid fa-star"></i>
+      </div>
+      <div>
+        <h3 class="font-extrabold text-base text-gray-900">काम पूरा हुआ! (Work Completed)</h3>
+        <p class="text-xs text-gray-500 mt-1">
+          प्राइवेसी के लिए संपर्क नंबर व चैट बंद कर दिए गए हैं। कृपया <strong>${targetName}</strong> को रेटिंग दें:
+        </p>
+      </div>
+
+      <!-- Quick Feedback Tags -->
+      <div class="flex flex-wrap justify-center gap-1.5 text-[11px] font-bold">
+        <button type="button" onclick="selectRatingTag(this, 'On Time')" class="rating-tag-btn px-2.5 py-1 rounded-full bg-indigo-600 text-white">✓ On Time</button>
+        <button type="button" onclick="selectRatingTag(this, 'Good Behavior')" class="rating-tag-btn px-2.5 py-1 rounded-full bg-gray-100 text-gray-700">Good Behavior</button>
+        <button type="button" onclick="selectRatingTag(this, 'Fair Payment')" class="rating-tag-btn px-2.5 py-1 rounded-full bg-gray-100 text-gray-700">Fair Payment</button>
+      </div>
+
+      <!-- 1 to 5 Star Buttons -->
+      <div class="grid grid-cols-5 gap-1.5">
+        ${[1, 2, 3, 4, 5].map(star => `
+          <button onclick="submitStarRating(${star})" class="py-2.5 bg-amber-50 hover:bg-amber-400 hover:text-white border border-amber-300 rounded-xl font-extrabold text-sm text-amber-700 transition">
+            ${star} ★
+          </button>
+        `).join('')}
+      </div>
+
+      <button onclick="closeRatingModal()" class="text-xs text-gray-400 underline">अभी छोड़ें (Skip)</button>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+}
+
+function selectRatingTag(btnEl, tagText) {
+  if (pendingRatingContext) pendingRatingContext.selectedTag = tagText;
+  document.querySelectorAll('.rating-tag-btn').forEach(b => {
+    b.classList.remove('bg-indigo-600', 'text-white');
+    b.classList.add('bg-gray-100', 'text-gray-700');
+  });
+  btnEl.classList.remove('bg-gray-100', 'text-gray-700');
+  btnEl.classList.add('bg-indigo-600', 'text-white');
+}
+
+function submitStarRating(stars) {
+  if (!pendingRatingContext) return closeRatingModal();
+
+  const allUsers = getAllUsers();
+  const idx = allUsers.findIndex(u => u.id === pendingRatingContext.targetUserId);
+  if (idx !== -1) {
+    allUsers[idx].ratingSum = (allUsers[idx].ratingSum || 5) + stars;
+    allUsers[idx].ratingCount = (allUsers[idx].ratingCount || 1) + 1;
+    saveAllUsers(allUsers);
+  }
+
+  const tagUsed = pendingRatingContext.selectedTag;
+  closeRatingModal();
+  alert(`⭐ धन्यवाद! आपने ${stars}-Star रेटिंग (${tagUsed}) दी है।`);
+}
+
+function closeRatingModal() {
+  const modal = document.getElementById('ratingModal');
+  if (modal) modal.classList.add('hidden');
+  pendingRatingContext = null;
+}
+
+// 3. WORK HISTORY TAB (ACTIVE, COMPLETED, CANCELLED & OPEN REQUESTS)
+function renderWorkHistoryTab(user) {
+  const container = document.getElementById('tab-history');
+  if (!container) return;
+
+  const assignments = JSON.parse(localStorage.getItem('mk_active_assignments') || '[]');
+  const myJobs = assignments.filter(a => a.malikId === user.id || a.kamgarId === user.id);
+
+  const openRequests = JSON.parse(localStorage.getItem('mk_open_requests') || '[]');
+  const myOpenReqs = user.role === 'malik'
+    ? openRequests.filter(r => r.malikId === user.id && r.status === 'open')
+    : [];
+
+  container.innerHTML = `
+    <div class="space-y-4">
+      <h2 class="text-lg font-extrabold text-gray-900">📜 Work History (काम का रिकॉर्ड)</h2>
+
+      ${myOpenReqs.length > 0 ? `
+        <div class="space-y-2">
+          <h3 class="text-xs font-extrabold text-indigo-700 uppercase">प्रतीक्षारत रिक्वेस्ट (Open Requests)</h3>
+          ${myOpenReqs.map(r => `
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs flex items-center justify-between">
+              <div>
+                <p class="font-bold text-gray-900">${r.title} (${r.hours}h)</p>
+                <p class="text-[11px] text-gray-600">Accepted: ${r.workersAccepted}/${r.workersNeeded} • Offer: ₹${r.combinedTotalPayout}</p>
+              </div>
+              <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-1 rounded-full">Searching...</span>
+            </div>
+          `).join('')}
         </div>
-      `).join('');
+      ` : ''}
 
-      return `
-        <div class="p-5 rounded-2xl border-2 ${isCompleted ? 'bg-slate-100 border-slate-300' : 'bg-white border-blue-500 shadow-md'}">
-          <div class="flex flex-wrap justify-between items-start gap-2 border-b pb-3">
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-extrabold text-gray-600 uppercase">चालू और पूरे हुए काम (Assignments)</h3>
+        ${myJobs.length === 0 ? `
+          <div class="bg-white border border-gray-200 rounded-2xl p-6 text-center space-y-2 card-shadow">
+            <i class="fa-solid fa-clipboard-check text-3xl text-gray-300"></i>
+            <p class="text-xs text-gray-500">अभी तक कोई काम रिकॉर्ड में नहीं है।</p>
+          </div>
+        ` : myJobs.map(j => {
+          const isCompleted = j.status === 'completed';
+          const isNoShow = j.status === 'cancelled_noshow';
+          const partnerName = user.id === j.malikId ? j.kamgarName : j.malikName;
+          return `
+            <div class="bg-white border border-gray-200 rounded-xl p-3.5 text-xs space-y-1.5 card-shadow">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-gray-900 text-sm">${j.title}</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                  isCompleted ? 'bg-emerald-100 text-emerald-700' :
+                  isNoShow ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'
+                }">
+                  ${isCompleted ? '✓ COMPLETED' : isNoShow ? '✕ NO-SHOW' : '● ONGOING'}
+                </span>
+              </div>
+              <p class="text-gray-600">
+                ${user.id === j.malikId ? 'Kamgar' : 'Malik'}: <strong>${partnerName}</strong>
+                ${isCompleted ? '<span class="text-[10px] text-gray-400 ml-1">(🔒 Contact & Tools Locked)</span>' : ''}
+              </p>
+              <div class="flex justify-between text-[11px] text-gray-500 pt-1 border-t">
+                <span>Payout: <strong class="text-emerald-700">₹${j.combinedTotalPayout}</strong> (${j.hours}h)</span>
+                <span>Fee Paid: ₹${j.feeDeductedEach}</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+// ============================================================================
+// PART 10 OF 10: Super Admin Panel (/admin) - Analytics, KYC, Wallets, SOS & Categories
+// File Name: app-admin.js
+// ============================================================================
+
+let adminActiveTab = 'overview';
+let isAdminAuthenticated = false;
+
+function renderAdminPanel() {
+  showView('view-admin-panel');
+  const container = document.getElementById('view-admin-panel');
+  if (!container) return;
+
+  // 1. ADMIN PIN LOGIN SCREEN
+  if (!isAdminAuthenticated) {
+    container.innerHTML = `
+      <div class="space-y-4 py-4">
+        <button onclick="goHome()" class="text-xs text-gray-500 hover:text-gray-800 font-bold">
+          <i class="fa-solid fa-arrow-left mr-1"></i> ऐप होम पर वापस जाएं
+        </button>
+        <div class="bg-gray-900 text-white p-6 rounded-2xl space-y-4 shadow-xl">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-amber-500 text-gray-950 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
             <div>
-              <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full ${isCompleted ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-800'}">
-                ${isCompleted ? '✓ Completed & Locked' : '● Active Ongoing Job'}
-              </span>
-              <h4 class="font-extrabold text-base text-slate-900 mt-1">${job.jobTitle}</h4>
-              <p class="text-xs text-slate-600">${currentRole === 'malik' ? 'Kamgar' : 'Malik'}: <b>${otherName}</b> • Fee Paid: ₹${job.feePerWorker}</p>
-            </div>
-            ${isCompleted ? `
-              <div class="text-xs font-bold text-slate-500 bg-slate-200 px-3 py-1.5 rounded-lg">🔒 Contact Hidden (Work Done)</div>
-            ` : `
-              <div class="bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl text-right">
-                <p class="text-[10px] text-blue-600 font-bold uppercase">Contact Unlocked</p>
-                <p class="text-sm font-black text-slate-900">+91 ${otherPhone}</p>
-              </div>
-            `}
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-4">
-            <button ${isCompleted ? 'disabled' : `onclick="window.open('tel:+91${otherPhone}')"`} class="py-2.5 px-3 rounded-xl text-xs font-bold ${isCompleted ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-green-600 text-white hover:bg-green-700'}">📞 Call</button>
-            <button ${isCompleted ? 'disabled' : `onclick="window.open('https://wa.me{otherPhone}', '_blank')"`} class="py-2.5 px-3 rounded-xl text-xs font-bold ${isCompleted ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-500 text-white hover:bg-emerald-600'}">💬 WhatsApp</button>
-            <button ${isCompleted ? 'disabled' : `onclick="state.openGpsKeys['${panelKey}']=!state.openGpsKeys['${panelKey}']; render();"`} class="py-2.5 px-3 rounded-xl text-xs font-bold ${isCompleted ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-blue-600 text-white hover:bg-blue-700'}">📍 GPS Location</button>
-            <button ${isCompleted ? 'disabled' : `onclick="state.openVoiceKeys['${panelKey}']=!state.openVoiceKeys['${panelKey}']; render();"`} class="py-2.5 px-3 rounded-xl text-xs font-bold ${isCompleted ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-purple-600 text-white hover:bg-purple-700'}">🎙️ Voice Chat</button>
-          </div>
-
-          ${!isCompleted && gpsOpen ? `
-            <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl mb-3 text-xs flex justify-between items-center">
-              <div>
-                <p class="font-bold text-blue-900">Pinned Location: ${otherLoc}</p>
-                <p class="text-blue-700">GPS: 18.6492° N, 73.7707° E</p>
-              </div>
-              <a href="https://google.com{encodeURIComponent(otherLoc)}" target="_blank" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg font-bold">Open Map</a>
-            </div>
-          ` : ''}
-
-          ${!isCompleted && voiceOpen ? `
-            <div class="bg-purple-50 border border-purple-200 p-3 rounded-xl mb-3 space-y-2 text-xs">
-              <p class="font-bold text-purple-900">In-App Voice Chat / Walkie-Talkie</p>
-              <div class="max-h-24 overflow-y-auto space-y-1">${voiceItems || '<p class="text-purple-600">Koi voice message nahi hai.</p>'}</div>
-              <form onsubmit="sendVoiceNote(event, '${job.id}', '${w.kamgarId}', '${currentRole}')" class="flex gap-2">
-                <input id="voiceInput_${job.id}_${w.kamgarId}" type="text" placeholder="Voice note likhein ya bolein..." class="flex-1 border rounded-lg px-3 py-1.5" />
-                <button type="submit" class="bg-purple-600 text-white px-3 py-1.5 rounded-lg font-bold">Send</button>
-              </form>
-            </div>
-          ` : ''}
-
-          ${!isCompleted ? `
-            <div class="bg-slate-50 p-3 rounded-xl border flex flex-col sm:flex-row justify-between items-center gap-2 text-xs">
-              <div>
-                <p class="font-bold">Mutual Work Done Confirmation:</p>
-                <p class="text-slate-600">Malik: <b>${w.malikDoneClicked ? '✓ Done' : 'Pending'}</b> | Kamgar: <b>${w.kamgarDoneClicked ? '✓ Done' : 'Pending'}</b></p>
-              </div>
-              ${iClickedDone ? `
-                <span class="bg-amber-100 text-amber-800 px-3 py-2 rounded-xl font-bold">⏳ Waiting for other party to confirm...</span>
-              ` : `
-    // ==========================================
-    // 8. HTML RENDERER: KAMGAR DASHBOARD
-    // ==========================================
-    function renderKamgarDashboard(user) {
-      if (user.kycStatus !== 'approved') {
-        return `
-          <div class="min-h-screen flex items-center justify-center p-4">
-            <div class="bg-white p-6 rounded-2xl max-w-md w-full text-center space-y-3 border shadow">
-              <div class="text-4xl">⏳</div>
-              <h2 class="text-xl font-extrabold">KYC Status: ${user.kycStatus.toUpperCase()}</h2>
-              <p class="text-xs text-slate-600">${user.kycStatus === 'pending' ? 'Super Admin approval ka intezar karein.' : `Reject Reason: ${user.rejectReason}`}</p>
-              <button onclick="state.currentUserId=null; render();" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold">Back</button>
+              <h2 class="font-extrabold text-lg">Super Admin Panel</h2>
+              <p class="text-xs text-gray-400">Malik-Kamgar Control Center (/admin)</p>
             </div>
           </div>
-        `;
-      }
+          <div>
+            <label class="block text-xs text-gray-300 mb-1">Admin Security PIN (Demo PIN: 1234)</label>
+            <input id="superAdminPinInput" type="password" placeholder="••••" class="w-full p-3 rounded-xl text-gray-900 font-bold tracking-widest" />
+          </div>
+          <button onclick="verifySuperAdminLogin()" class="w-full bg-amber-500 hover:bg-amber-400 text-gray-950 font-extrabold py-3 rounded-xl text-sm">
+            Login to Super Admin Dashboard
+          </button>
+        </div>
+      </div>
+    `;
+    return;
+  }
 
-      // Single Active Job Lock Check
-      let activeJob = null;
-      let activeEntry = null;
-      state.jobs.forEach(j => {
-        const found = j.acceptedWorkers.find(w => w.kamgarId === user.id && w.status === 'active');
-        if (found) { activeJob = j; activeEntry = found; }
-      });
+  // 2. LOAD LIVE PLATFORM DATA
+  const users = getAllUsers();
+  const assignments = JSON.parse(localStorage.getItem('mk_active_assignments') || '[]');
+  const sosLogs = JSON.parse(localStorage.getItem('mk_sos_logs') || '[]');
+  const tickets = JSON.parse(localStorage.getItem('mk_support_tickets') || '[]');
+  const catalog = getCatalogData();
 
-      const matchingJobs = state.jobs.filter(j => {
-        const openSlots = j.acceptedWorkers.length < j.totalWorkersNeeded;
-        const notMine = !j.acceptedWorkers.some(w => w.kamgarId === user.id);
-        const matches = user.skills.includes(j.jobTitle);
-        return openSlots && notMine && matches;
-      });
+  const totalMaliks = users.filter(u => u.role === 'malik').length;
+  const allKamgars = users.filter(u => u.role === 'kamgar');
+  const dutyOnKamgars = allKamgars.filter(k => k.dutyOn && k.kycStatus === 'approved').length;
+  const activeJobs = assignments.filter(a => a.status === 'ongoing');
+  const completedJobs = assignments.filter(a => a.status === 'completed');
 
-      const myHistory = state.jobs
-        .map(j => {
-          const entry = j.acceptedWorkers.find(w => w.kamgarId === user.id);
-          return entry ? { job: j, entry } : null;
-        })
-        .filter(Boolean);
+  const totalRevenue = assignments.reduce((sum, a) => {
+    if (a.status === 'cancelled_noshow') return sum + a.feeDeductedEach;
+    return sum + (a.feeDeductedEach * 2);
+  }, 0);
 
-      let mainContent = '';
-      if (state.activeTab === 'work_list') {
-        if (state.editingSkills) {
-          mainContent = `
-            <div class="bg-white p-5 rounded-2xl border space-y-4">
-              <div class="flex justify-between items-center border-b pb-3">
-                <div>
-                  <h2 class="font-extrabold text-base">Apni Skill List Banayein (Select Your Work)</h2>
-                  <p class="text-xs text-slate-500">Sirf chune hue kaamo ki requests aapko milengi.</p>
-                </div>
-                <button onclick="saveKamgarSkills()" class="bg-green-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold">Save Skills (${state.tempSkills.length})</button>
-              </div>
+  const pendingKycCount = users.filter(u => u.kycStatus === 'pending').length;
+  const openSosCount = sosLogs.filter(s => s.status === 'OPEN').length;
+  const openTicketCount = tickets.filter(t => t.status === 'open').length;
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                ${state.categories.map(cat => `
-                  <div class="p-3 bg-slate-50 rounded-xl border">
-                    <h3 class="font-bold text-xs text-blue-800 mb-2">${cat.name}</h3>
-                    <div class="space-y-1.5">
-                      ${cat.subcategories.map(sub => {
-                        const checked = state.tempSkills.includes(sub);
-                        return `
-                          <button type="button" onclick="toggleKamgarSkill('${sub}')" class="w-full p-2 rounded-lg text-xs text-left border ${checked ? 'bg-blue-600 text-white font-bold' : 'bg-white'}">
-                            ${checked ? '☑' : '☐'} ${sub}
-                          </button>
-                        `;
-                      }).join('')}
-                    </div>
+  // 3. RENDER ADMIN DASHBOARD
+  container.innerHTML = `
+    <div class="space-y-4 pb-10">
+      <!-- Top Bar -->
+      <div class="bg-gray-900 text-white p-4 rounded-2xl flex items-center justify-between shadow">
+        <div>
+          <h2 class="font-extrabold text-base text-amber-400"><i class="fa-solid fa-shield-halved mr-1"></i> Super Admin Panel</h2>
+          <p class="text-[11px] text-gray-400">Malik-Kamgar Master Control</p>
+        </div>
+        <button onclick="isAdminAuthenticated=false; goHome();" class="bg-gray-800 hover:bg-gray-700 text-xs px-3 py-1.5 rounded-lg font-bold">
+          Exit Admin
+        </button>
+      </div>
+
+      <!-- Navigation Pills -->
+      <div class="flex gap-1.5 overflow-x-auto pb-1 text-[11px] font-bold">
+        <button onclick="switchAdminTab('overview')" class="px-3 py-2 rounded-xl shrink-0 ${adminActiveTab==='overview' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}">📊 Overview</button>
+        <button onclick="switchAdminTab('kyc')" class="px-3 py-2 rounded-xl shrink-0 ${adminActiveTab==='kyc' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}">🪪 KYC (${pendingKycCount})</button>
+        <button onclick="switchAdminTab('wallet')" class="px-3 py-2 rounded-xl shrink-0 ${adminActiveTab==='wallet' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}">💰 Wallets</button>
+        <button onclick="switchAdminTab('monitor')" class="px-3 py-2 rounded-xl shrink-0 ${adminActiveTab==='monitor' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}">🚨 Monitor (${openSosCount + openTicketCount})</button>
+        <button onclick="switchAdminTab('catalog')" class="px-3 py-2 rounded-xl shrink-0 ${adminActiveTab==='catalog' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700'}">⚙️ Categories</button>
+      </div>
+
+      <!-- MODULE 1: OVERVIEW ANALYTICS -->
+      ${adminActiveTab === 'overview' ? `
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-indigo-50 border border-indigo-200 p-3.5 rounded-2xl">
+            <p class="text-indigo-700 font-bold">Total Maliks</p>
+            <p class="text-2xl font-extrabold text-indigo-950 mt-1">${totalMaliks}</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl">
+            <p class="text-emerald-700 font-bold">Total Kamgars</p>
+            <p class="text-2xl font-extrabold text-emerald-950 mt-1">${allKamgars.length}</p>
+            <p class="text-[10px] font-bold text-emerald-600">● ${dutyOnKamgars} Duty ON Now</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-2xl">
+            <p class="text-amber-800 font-bold">Active / Completed Jobs</p>
+            <p class="text-xl font-extrabold text-amber-950 mt-1">${activeJobs.length} / ${completedJobs.length}</p>
+          </div>
+          <div class="bg-gray-900 text-white p-3.5 rounded-2xl">
+            <p class="text-amber-400 font-bold">Total Revenue</p>
+            <p class="text-2xl font-extrabold mt-1">₹${totalRevenue}</p>
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- MODULE 2: KYC VERIFICATION QUEUE -->
+      ${adminActiveTab === 'kyc' ? `
+        <div class="space-y-3">
+          <h3 class="font-extrabold text-sm text-gray-800">🪪 KYC Verification & User Management</h3>
+          ${users.length === 0 ? '<p class="text-xs text-gray-400">कोई यूज़र रजिस्टर्ड नहीं है।</p>' : users.map(u => {
+            const avgR = u.ratingCount > 0 ? (u.ratingSum / u.ratingCount).toFixed(1) : '5.0';
+            const lowRatingFlag = Number(avgR) < 2.5 ? '<span class="bg-red-600 text-white text-[9px] px-1.5 py-0.5 rounded ml-1">LOW RATING</span>' : '';
+            return `
+              <div class="bg-white border rounded-2xl p-3.5 space-y-2.5 text-xs card-shadow">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="font-extrabold text-sm text-gray-900">${u.name}</span>
+                    <span class="ml-1 text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 uppercase">${u.role}</span>
+                    ${lowRatingFlag}
+                    <p class="text-gray-500">${u.phone} • ${u.city} • ★ ${avgR} • Warnings: ${u.noShowWarnings || 0}</p>
                   </div>
-                `).join('')}
-              </div>
-
-              <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
-                <h3 class="font-bold text-xs text-amber-900 mb-2">Special Work List (₹100 Fee)</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  ${state.specialWorks.map(sp => sp.genders.map(g => {
-                    const title = `${sp.name} (${g})`;
-                    const checked = state.tempSkills.includes(title);
-                    return `
-                      <button type="button" onclick="toggleKamgarSkill('${title}')" class="p-2.5 rounded-lg text-xs text-left border ${checked ? 'bg-amber-600 text-white font-bold' : 'bg-white'}">
-                        ${checked ? '☑' : '☐'} ${title}
-                      </button>
-                    `;
-                  }).join('')).join('')}
+                  <span class="text-[10px] font-extrabold px-2 py-1 rounded-full ${
+                    u.kycStatus === 'approved' ? 'bg-emerald-100 text-emerald-700' :
+                    u.kycStatus === 'banned' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'
+                  }">${u.kycStatus.toUpperCase()}</span>
                 </div>
-              </div>
-
-              <button onclick="saveKamgarSkills()" class="w-full bg-slate-900 text-white py-3 rounded-xl font-extrabold text-sm">Save & View Job Requests</button>
-            </div>
-          `;
-        } else {
-          mainContent = `
-            <div class="space-y-4">
-              <div class="bg-white p-4 rounded-2xl border flex justify-between items-center gap-2 text-xs">
-                <div><b>My Skills:</b> <span class="text-blue-700">${user.skills.join(', ')}</span></div>
-                <button onclick="state.editingSkills=true; state.tempSkills=[...getCurrentUser().skills]; render();" class="bg-slate-100 px-3 py-1.5 rounded-lg font-bold">Edit Skills</button>
-              </div>
-
-              ${activeJob && activeEntry ? `
-                <div class="space-y-3">
-                  <div class="bg-amber-100 border border-amber-300 p-3 rounded-xl text-xs text-amber-900 font-bold">
-                    🔒 Single Job Lock: Aapka 1 kaam abhi chalu hai. "Work Done" hone par hi naye kaam ki requests khulengi.
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <p class="text-[9px] text-gray-400 mb-0.5">Live Selfie</p>
+                    <img src="${u.selfie}" class="h-16 w-full object-cover rounded-lg border" />
                   </div>
-                  ${renderActiveJobCard(activeJob, activeEntry, 'kamgar')}
+                  <div>
+                    <p class="text-[9px] text-gray-400 mb-0.5">Aadhaar Front</p>
+                    <img src="${u.aadhaarFront}" class="h-16 w-full object-cover rounded-lg border" />
+                  </div>
+                  <div>
+                    <p class="text-[9px] text-gray-400 mb-0.5">Aadhaar Back</p>
+                    <img src="${u.aadhaarBack}" class="h-16 w-full object-cover rounded-lg border" />
+                  </div>
                 </div>
-              ` : `
-                <div class="space-y-3">
-                  <h2 class="font-extrabold text-base">Available Matching Requests (${matchingJobs.length})</h2>
-                  ${matchingJobs.length === 0 ? `
-                    <p class="bg-white p-6 rounded-2xl border text-center text-xs text-slate-500">Abhi aapki skills ke liye koi nayi request nahi hai.</p>
-                  ` : matchingJobs.map(job => `
-                    <div class="bg-white p-5 rounded-2xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                      <div class="space-y-1">
-                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${job.categoryType === 'special' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'}">
-                          ${job.categoryType === 'special' ? 'Special Work' : 'Regular Work'}
-                        </span>
-                        <h3 class="font-extrabold text-base">${job.jobTitle}</h3>
-                        <p class="text-xs text-slate-600">Malik: <b>${job.malikName}</b> • ${job.malikLocation}</p>
-                        <p class="text-xs text-red-600 font-bold">Fee: ₹${job.feePerWorker} (Accept karte hi dono ke wallet se kategi)</p>
-                      </div>
-                      <button onclick="acceptJobRequest('${job.id}')" class="w-full sm:w-auto bg-green-600 text-white font-extrabold px-5 py-3 rounded-xl text-xs">
-                        Accept Request (-₹${job.feePerWorker})
-                      </button>
-                    </div>
-                  `).join('')}
+                <div class="flex gap-2 pt-1">
+                  <button onclick="adminUpdateUserKyc('${u.id}', 'approved')" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg">Approve</button>
+                  <button onclick="adminRejectUserKyc('${u.id}')" class="flex-1 bg-amber-500 text-white font-bold py-2 rounded-lg">Reject</button>
+                  <button onclick="adminUpdateUserKyc('${u.id}', 'banned')" class="flex-1 bg-red-600 text-white font-bold py-2 rounded-lg">Ban</button>
                 </div>
-              `}
-            </div>
-          `;
-        }
-      } else if (state.activeTab === 'wallet') {
-        mainContent = renderWalletHTML(user);
-      } else if (state.activeTab === 'history') {
-        mainContent = `
-          <div class="space-y-4">
-            <h2 class="font-extrabold text-lg">Aapki Work History</h2>
-            ${myHistory.length === 0 ? `<p class="bg-white p-6 rounded-2xl border text-center text-xs text-slate-500">Koi history nahi hai.</p>` : [...myHistory].reverse().map(({ job, entry }) => renderActiveJobCard(job, entry, 'kamgar')).join('')}
-          </div>
-        `;
-      } else {
-        mainContent = `
-          <div class="bg-white p-6 rounded-2xl border max-w-md mx-auto space-y-3 text-xs">
-            <div class="flex items-center gap-3 border-b pb-3">
-              <img src="${user.selfie}" class="w-16 h-16 rounded-full object-cover border-2 border-amber-500" />
-              <div>
-                <span class="bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full">✓ KYC Verified</span>
-                <h2 class="text-lg font-extrabold mt-1">${user.name}</h2>
-                <p class="text-slate-500">Kamgar (Worker)</p>
               </div>
-            </div>
-            <p><b>Mobile:</b> +91 ${user.phone}</p>
-            <p><b>Location:</b> ${user.location}</p>
-            <p><b>Wallet Balance:</b> ₹${user.walletBalance}</p>
-            <p><b>Skills:</b> ${user.skills.join(', ')}</p>
-            <img src="${user.aadhaarFront}" class="h-28 rounded-xl border object-cover" />
-          </div>
-        `;
-      }
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
 
-      return `
-        <div class="min-h-screen bg-slate-100 pb-16">
-          <header class="bg-amber-600 text-white px-4 py-3.5 sticky top-0 z-20 shadow">
-            <div class="max-w-5xl mx-auto flex justify-between items-center">
-              <div class="flex items-center gap-2.5">
-                <img src="${user.selfie}" class="w-10 h-10 rounded-full object-cover border-2 border-slate-900" />
+      <!-- MODULE 3: WALLET & REVENUE MONITORING -->
+      ${adminActiveTab === 'wallet' ? `
+        <div class="space-y-3 text-xs">
+          <h3 class="font-extrabold text-sm text-gray-800">💰 User Wallets & Live Ledger</h3>
+          ${users.map(u => {
+            const totalDeposits = (u.transactions || []).filter(t => t.title.includes('UPI')).reduce((s, t) => s + t.amount, 0);
+            return `
+              <div class="bg-white border rounded-xl p-3 flex items-center justify-between">
                 <div>
-                  <h1 class="font-extrabold text-sm">${user.name} ✓</h1>
-                  <p class="text-[11px] text-amber-100">Kamgar • Wallet: <b>₹${user.walletBalance}</b></p>
+                  <p class="font-bold text-gray-900">${u.name} (${u.role})</p>
+                  <p class="text-[10px] text-gray-500">Total UPI Deposits: ₹${totalDeposits} • Txns: ${u.transactions.length}</p>
                 </div>
-              </div>
-              <button onclick="state.currentUserId=null; render();" class="bg-black/20 px-3 py-1.5 rounded-lg text-xs font-bold">Logout</button>
-            </div>
-          </header>
-          <nav class="bg-white border-b sticky top-[62px] z-10">
-            <div class="max-w-5xl mx-auto grid grid-cols-4 text-xs font-bold">
-              <button onclick="state.activeTab='work_list'; render();" class="py-3 border-b-2 ${state.activeTab === 'work_list' ? 'border-amber-600 text-amber-700 bg-amber-50/40' : 'border-transparent text-slate-500'}">📋 Kaam ki List</button>
-    // Initial Boot
-    render();
-  </script>
+                <span class="font-extrabold text-sm text-indigo-700">₹${u.walletBalance}</span>
+  </main>
+
+  <!-- CORE 4-TAB BOTTOM NAVIGATION MENU -->
+  <nav id="bottomNav" class="hidden fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 grid grid-cols-4 py-2 px-1 z-30 shadow-lg">
+    <button onclick="switchTab('kaam')" id="nav-kaam" class="flex flex-col items-center justify-center text-indigo-600 font-bold text-[11px] gap-1">
+      <i class="fa-solid fa-briefcase text-base"></i>
+      <span>Kaam ki List</span>
+    </button>
+    <button onclick="switchTab('wallet')" id="nav-wallet" class="flex flex-col items-center justify-center text-gray-400 font-semibold text-[11px] gap-1">
+      <i class="fa-solid fa-wallet text-base"></i>
+      <span>Wallet</span>
+    </button>
+    <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center text-gray-400 font-semibold text-[11px] gap-1">
+      <i class="fa-solid fa-clock-rotate-left text-base"></i>
+      <span>Work History</span>
+    </button>
+    <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center justify-center text-gray-400 font-semibold text-[11px] gap-1">
+      <i class="fa-solid fa-user text-base"></i>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- FOOTER WITH DISCREET ADMIN LINK -->
+  <footer id="appFooter" class="bg-gray-50 border-t p-3 text-center text-[11px] text-gray-400 flex items-center justify-between px-5">
+    <span>© 2026 Malik-Kamgar</span>
+    <a href="#admin" onclick="openAdminRoute(event)" class="text-gray-400 hover:text-indigo-600 underline">Admin Login (/admin)</a>
+  </footer>
+
+  <!-- ALL 9 MODULAR JAVASCRIPT FILES (PARTS 2 TO 10) -->
+  <script src="app-core.js"></script>
+  <script src="app-nav-safety.js"></script>
+  <script src="app-catalog.js"></script>
+  <script src="app-pricing.js"></script>
+  <script src="app-kamgar-feed.js"></script>
+  <script src="app-matching-fee.js"></script>
+  <script src="app-active-job.js"></script>
+  <script src="app-closure-rating.js"></script>
+  <script src="app-admin.js"></script>
 </body>
 </html>
